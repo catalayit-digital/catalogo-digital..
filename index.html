@@ -55,7 +55,7 @@
       display: block;
       position: relative;
       z-index: 2;
-      -webkit-box-reflect: below 2px linear-gradient(to bottom, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.28));
+      -webkit-box-reflect: below 2px linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.3));
     }
 
     .hero-mirror-backdrop {
@@ -63,7 +63,7 @@
       inset: 0;
       z-index: 1;
       transform: scaleX(-1);
-      opacity: 0.24;
+      opacity: 0.25;
       filter: blur(8px) saturate(1.2);
       pointer-events: none;
       background-position: center;
@@ -4864,6 +4864,92 @@
       if (!isViewingSharedLink && !currentUser) {
         openAuthModal('register', true, 'acceso');
       }
+    });
+  </script>
+
+  <!-- Supabase JS SDK y bloque de inicialización + acortador Bitly -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const BITLY_CONFIG = {
+      accessToken: 'TU_TOKEN_DE_BITLY_AQUI',
+      apiUrl: 'https://api-ssl.bitly.com/v4/shorten'
+    };
+
+    let supabaseClientInstance = null;
+
+    // Inicializa y devuelve el cliente de Supabase usando SUPABASE_CONFIG
+    function initSupabaseClient() {
+      try {
+        if (supabaseClientInstance) return supabaseClientInstance;
+        const cleanUrl = (SUPABASE_CONFIG.url || '').trim();
+        const key = (SUPABASE_CONFIG.publishableKey || '').trim();
+
+        if (!cleanUrl || !cleanUrl.startsWith('https://') || cleanUrl === 'https://supabase.co' || !key) {
+          console.warn('Supabase aún no tiene URL de proyecto o clave válida configurada.');
+          return null;
+        }
+
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClientInstance = window.supabase.createClient(cleanUrl, key);
+          return supabaseClientInstance;
+        }
+        return null;
+      } catch (err) {
+        console.error('Error al inicializar Supabase:', err);
+        return null;
+      }
+    }
+
+    // Acorta cualquier URL larga con Bitly usando el token configurado
+    async function shortenUrlWithBitly(longUrl, customToken = '') {
+      const token = (customToken || BITLY_CONFIG.accessToken || '').trim();
+      if (!longUrl) {
+        throw new Error('No se proporcionó una URL para acortar.');
+      }
+      if (!token || token === 'c5b17d7da1a716615bcdae416fd76937409541b7') {
+        throw new Error('Configura tu token de Bitly en BITLY_CONFIG.accessToken.');
+      }
+
+      const response = await fetch(BITLY_CONFIG.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          long_url: longUrl
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error de Bitly (${response.status})`);
+      }
+
+      const data = await response.json();
+      return data.link || longUrl;
+    }
+
+    // Genera el enlace compartible del catálogo y lo acorta con Bitly si es posible
+    async function getShortCatalogLink(customToken = '') {
+      const shareUrl = typeof buildShareableCatalogUrl === 'function'
+        ? await buildShareableCatalogUrl()
+        : window.location.href;
+
+      try {
+        return await shortenUrlWithBitly(shareUrl, customToken);
+      } catch (err) {
+        console.warn('No se pudo acortar con Bitly, usando enlace directo:', err.message);
+        return shareUrl;
+      }
+    }
+
+    window.initSupabaseClient = initSupabaseClient;
+    window.shortenUrlWithBitly = shortenUrlWithBitly;
+    window.getShortCatalogLink = getShortCatalogLink;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSupabaseClient();
     });
   </script>
 </body>
