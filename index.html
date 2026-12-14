@@ -4650,49 +4650,69 @@
     }
 
     // Copia texto al portapapeles de forma compatible con iframes y navegadores
-    function copyTextToClipboard(text) {
+    async function copyTextToClipboard(text) {
+      const value = String(text || '');
+      if (!value) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch (err) {}
+
       try {
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = value;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        ta.setSelectionRange(0, text.length);
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        if (ok) return Promise.resolve();
-      } catch (e) {}
-
-      if (navigator.clipboard && window.isSecureContext) {
-        return navigator.clipboard.writeText(text);
+        return Boolean(ok);
+      } catch (err) {
+        return false;
       }
-      return Promise.reject(new Error('Clipboard unavailable'));
     }
 
-    // Copia el enlace compartible para clientes
+    // Copia el enlace compartible para clientes (reemplazando por el enlace corto de Bitly cuando está disponible)
     async function copyShareableCatalogLink() {
       if (!currentUser || isViewingSharedLink) return;
       try {
-        const url = await buildShareableCatalogUrl();
-        await copyTextToClipboard(url);
-        showToast('¡Enlace de cliente copiado! Abrelo o envíalo por WhatsApp');
+        const longUrl = await buildShareableCatalogUrl();
+        const finalUrl = typeof getShortCatalogLink === 'function'
+          ? await getShortCatalogLink('', longUrl)
+          : longUrl;
+        await copyTextToClipboard(finalUrl);
+        const isShortened = finalUrl !== longUrl;
+        showToast(
+          isShortened
+            ? '¡Enlace corto copiado! Listo para compartir con tus clientes'
+            : '¡Enlace de cliente copiado! Abrelo o envíalo por WhatsApp'
+        );
       } catch (err) {
         showToast('No se pudo copiar el enlace');
       }
     }
 
-    // Copia un mensaje promocional listo para compartir por WhatsApp
+    // Copia un mensaje promocional listo para compartir por WhatsApp usando el enlace corto
     async function copyWhatsAppPromoMessage() {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('whatsappPromo')) return;
       try {
-        const url = await buildShareableCatalogUrl();
+        const longUrl = await buildShareableCatalogUrl();
+        const finalUrl = typeof getShortCatalogLink === 'function'
+          ? await getShortCatalogLink('', longUrl)
+          : longUrl;
         const storeName = appState.company?.name || 'Nuestra Tienda';
-        const msg = `¡Hola! Te comparto el catálogo digital de *${storeName}* (${appState.products.length} productos disponibles).\n\nExplora y haz tu pedido directo por WhatsApp aquí:\n${url}`;
+        const msg = `¡Hola! Te comparto el catálogo digital de *${storeName}* (${appState.products.length} productos disponibles).\n\nExplora y haz tu pedido directo por WhatsApp aquí:\n${finalUrl}`;
         await copyTextToClipboard(msg);
-        showToast('Mensaje promocional copiado para pegar en WhatsApp');
+        showToast(
+          finalUrl !== longUrl
+            ? 'Mensaje con enlace corto copiado para pegar en WhatsApp'
+            : 'Mensaje promocional copiado para pegar en WhatsApp'
+        );
       } catch (err) {
         showToast('No se pudo copiar el mensaje');
       }
@@ -4903,10 +4923,17 @@
     // Acorta cualquier URL larga con Bitly usando el token configurado
     async function shortenUrlWithBitly(longUrl, customToken = '') {
       const token = (customToken || BITLY_CONFIG.accessToken || '').trim();
-      if (!longUrl) {
+      const targetUrl = String(longUrl || '').trim();
+      if (!targetUrl) {
         throw new Error('No se proporcionó una URL para acortar.');
       }
-      if (!token || token === 'c5b17d7da1a716615bcdae416fd76937409541b7') {
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        throw new Error('Solo se pueden acortar URLs con protocolo http o https.');
+      }
+      if (targetUrl.length > 4096) {
+        throw new Error('La URL excede la longitud máxima soportada para acortar.');
+      }
+      if (!token || token === 'TU_TOKEN_DE_BITLY_AQUI') {
         throw new Error('Configura tu token de Bitly en BITLY_CONFIG.accessToken.');
       }
 
@@ -4917,7 +4944,8 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          long_url: longUrl
+          long_url: targetUrl,
+          domain: 'bit.ly'
         })
       });
 
@@ -4927,14 +4955,16 @@
       }
 
       const data = await response.json();
-      return data.link || longUrl;
+      return (data && data.link) ? data.link : targetUrl;
     }
 
     // Genera el enlace compartible del catálogo y lo acorta con Bitly si es posible
-    async function getShortCatalogLink(customToken = '') {
-      const shareUrl = typeof buildShareableCatalogUrl === 'function'
-        ? await buildShareableCatalogUrl()
-        : window.location.href;
+    async function getShortCatalogLink(customToken = '', prebuiltLongUrl = '') {
+      const shareUrl = prebuiltLongUrl || (
+        typeof buildShareableCatalogUrl === 'function'
+          ? await buildShareableCatalogUrl()
+          : window.location.href
+      );
 
       try {
         return await shortenUrlWithBitly(shareUrl, customToken);
