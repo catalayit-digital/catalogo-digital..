@@ -3247,6 +3247,10 @@
       const heroOverlay = document.getElementById('hero-overlay');
       const heroDefaultContent = document.getElementById('hero-default-content');
 
+      if (heroImg) {
+        if (heroSrc) {
+          heroImg.src = heroSrc;
+          heroImg.classList.remove('hidden');
           // Ocultar por completo los textos, píldoras y botones superpuestos encima de la foto y activar efecto espejo
           if (heroOverlay) heroOverlay.classList.add('hidden');
           if (heroDefaultContent) heroDefaultContent.classList.add('hidden');
@@ -3273,21 +3277,62 @@
           if (heroDefaultContent) heroDefaultContent.classList.remove('hidden');
         }
       }
+    }
 
-      const companySection = document.getElementById('datos-empresa');
-      const closeCompanyBtn = document.getElementById('close-company-section-btn');
-      if (companySection && isViewingSharedLink) {
-        const hasCompanyInfo = Boolean(
-          (c.name || '').trim() ||
-          (c.description || '').trim() ||
-          (c.whatsapp || '').trim() ||
-          (c.location || '').trim() ||
-          (c.hours || '').trim()
-        );
-        companySection.classList.toggle('hidden', !hasCompanyInfo);
-        if (closeCompanyBtn) closeCompanyBtn.classList.add('hidden');
-      } else if (closeCompanyBtn) {
-        closeCompanyBtn.classList.remove('hidden');
+    // Configuración de Bitly para acortar enlaces públicos
+    const BITLY_CONFIG = {
+      accessToken: 'c5b17d7da1a716615bcdae416fd76937409541b7',
+      apiUrl: 'https://api-ssl.bitly.com/v4/shorten'
+    };
+
+    // Acorta una URL pública usando la API v4 de Bitly
+    async function shortenUrlWithBitly(longUrl, customToken = '') {
+      const token = (customToken || BITLY_CONFIG.accessToken || '').trim();
+      if (!token) {
+        throw new Error('Token de Bitly no configurado');
+      }
+      const targetUrl = String(longUrl || '').trim();
+      if (!targetUrl || !/^https?:\/\//i.test(targetUrl) || targetUrl.length > 4096) {
+        throw new Error('URL no compatible con Bitly');
+      }
+      const response = await fetch(BITLY_CONFIG.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ long_url: targetUrl })
+      });
+      if (!response.ok) {
+        throw new Error(`Error Bitly (${response.status})`);
+      }
+      const data = await response.json();
+      if (!data || !data.link) {
+        throw new Error('Respuesta sin enlace corto');
+      }
+      return data.link;
+    }
+
+    // Genera un enlace compartible con el catálogo actual e intenta acortarlo con Bitly
+    async function buildShareableCatalogUrl() {
+      const baseUrl = window.location.href.split('#')[0];
+      let longUrl = '';
+      if (isSupabaseReady()) {
+        try {
+          const shortId = await saveCatalogToSupabase(appState);
+          if (shortId) {
+            longUrl = `${baseUrl}#id=${shortId}`;
+          }
+        } catch (err) {}
+      }
+      if (!longUrl) {
+        const encoded = encodeCatalogToHash(appState);
+        longUrl = `${baseUrl}#v=${encoded}`;
+      }
+      try {
+        return await shortenUrlWithBitly(longUrl);
+      } catch (err) {
+        return longUrl;
       }
     }
 
@@ -4654,21 +4699,6 @@
 
       ball.addEventListener('pointerup', endDrag);
       ball.addEventListener('pointercancel', endDrag);
-    }
-
-    // Genera un enlace compartible con el catálogo actual
-    async function buildShareableCatalogUrl() {
-      const baseUrl = window.location.href.split('#')[0];
-      if (isSupabaseReady()) {
-        try {
-          const shortId = await saveCatalogToSupabase(appState);
-          if (shortId) {
-            return `${baseUrl}#id=${shortId}`;
-          }
-        } catch (err) {}
-      }
-      const encoded = encodeCatalogToHash(appState);
-      return `${baseUrl}#v=${encoded}`;
     }
 
     // Copia texto al portapapeles de forma compatible con iframes y navegadores
