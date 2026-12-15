@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Digital Interactivo — Crea y Comparte tu Tienda</title>
-  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes y pedidos directos por WhatsApp." />
+  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes, pedidos directos por WhatsApp y enlaces cortos con Shorten World." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -287,8 +287,8 @@
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
             <div>
-              <p class="font-bold text-slate-900">Comparte con fallback seguro</p>
-              <p class="text-slate-500 mt-0.5">Si Supabase responde 401 o la URL supera 2048 caracteres en Bitly, usa #v=... al instante.</p>
+              <p class="font-bold text-slate-900">Comparte con Shorten World</p>
+              <p class="text-slate-500 mt-0.5">Acorta tu enlace con Shorten World REST API v1 o usa #v=... como fallback automático.</p>
             </div>
           </div>
         </div>
@@ -476,28 +476,28 @@
       </div>
     </section>
 
-    <!-- Apartado Visual de Diagnóstico y Estado de Enlaces / Compartición -->
+    <!-- Apartado Visual de Diagnóstico y Estado de Enlaces / Shorten World -->
     <section id="link-diagnostics-section" class="max-w-5xl mx-auto px-4 pb-24 scroll-mt-20">
       <div class="bg-section-card rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
-              <i data-lucide="activity" class="w-5 h-5"></i>
+              <i data-lucide="link-2" class="w-5 h-5"></i>
             </div>
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Estado de Enlaces y Diagnóstico</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-section-main">Supabase, Bitly y Longitud de URL</h3>
+              <h3 class="text-lg sm:text-xl font-extrabold text-section-main">Shorten World REST API v1 y Longitud de URL</h3>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onclick="runLinkAndServicesDiagnostic(true)"
+              onclick="runShortenWorldDiagnostic(true)"
               class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
             >
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Probar y diagnosticar</span>
+              <span>Probar Shorten World</span>
             </button>
             <button
               type="button"
@@ -505,47 +505,69 @@
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
             >
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar enlace</span>
+              <span>Acortar y copiar enlace</span>
             </button>
           </div>
         </div>
 
-        <!-- Tarjetas de estado Supabase y Bitly -->
+        <!-- Tarjetas de estado Shorten World y Longitud -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Tarjeta Supabase -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <!-- Tarjeta Shorten World -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Estado de Supabase</h4>
+                <i data-lucide="zap" class="w-4 h-4 text-indigo-600"></i>
+                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Estado de Shorten World</h4>
               </div>
-              <span id="diag-supabase-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">
-                Fallback local activo
+              <span id="diag-shortenworld-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
+                Clave configurada
               </span>
             </div>
-            <p id="diag-supabase-detail" class="text-xs text-slate-600 leading-relaxed">
-              Si la clave o políticas RLS devuelven 401/403 o la URL no está configurada, se usa el hash compacto (#v=...) y localStorage sin interrumpir el flujo.
+            <p id="diag-shortenworld-detail" class="text-xs text-slate-600 leading-relaxed">
+              Envía POST a https://api.shortenworld.com/v1/entity/link/create con payload { destination: targetUrl }. Si no responde o ocurre un error de red/CORS, hace fallback limpio al enlace directo (#v=...).
             </p>
-            <p id="diag-supabase-endpoint" class="text-[11px] font-mono text-slate-500 truncate"></p>
+            <div class="space-y-1.5 pt-1">
+              <label for="shortenworld-api-key-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Clave API de Shorten World
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="shortenworld-api-key-input"
+                  type="text"
+                  oninput="updateShortenWorldKeyFromInput(this.value)"
+                  placeholder="9bspxvarc9q4jfiowgh2ww2r3rad63yr"
+                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-900"
+                />
+                <button
+                  type="button"
+                  onclick="resetDefaultShortenWorldKey()"
+                  title="Restaurar clave predeterminada"
+                  class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 shrink-0"
+                >
+                  Restaurar
+                </button>
+              </div>
+            </div>
+            <p id="diag-shortenworld-endpoint" class="text-[11px] font-mono text-slate-500 truncate"></p>
           </div>
 
-          <!-- Tarjeta Bitly y Longitud -->
+          <!-- Tarjeta Longitud y Fallback -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <i data-lucide="link-2" class="w-4 h-4 text-emerald-600"></i>
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Acortador Bitly y Límite (2048)</h4>
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Enlace Directo y Límite (2048)</h4>
               </div>
-              <span id="diag-bitly-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
-                Verificando...
+              <span id="diag-length-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
+                Dentro del límite
               </span>
             </div>
-            <p id="diag-bitly-detail" class="text-xs text-slate-600 leading-relaxed">
-              Bitly acepta enlaces hasta 2048 caracteres. Las imágenes se comprimen automáticamente a máx. 480px y calidad JPEG ~0.62.
+            <p id="diag-length-detail" class="text-xs text-slate-600 leading-relaxed">
+              Las imágenes se comprimen a máx. 480px y calidad JPEG ~0.62 para mantener el hash (#v=...) compacto y portable.
             </p>
             <div class="space-y-1 pt-1">
               <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="text-slate-600">Longitud URL generada</span>
+                <span class="text-slate-600">Longitud URL directa (#v=...)</span>
                 <span id="diag-url-length-label" class="text-slate-900 tabular-nums">0 / 2048 caracteres</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
@@ -873,7 +895,7 @@
           </div>
           <div>
             <p class="text-xs font-extrabold text-emerald-950">Publicar y Compartir</p>
-            <p class="text-[10px] text-emerald-800">Enlace de solo compra con fallback seguro</p>
+            <p class="text-[10px] text-emerald-800">Shorten World con fallback a #v=...</p>
           </div>
         </div>
 
@@ -883,7 +905,7 @@
           class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
         >
           <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span>Copiar link</span>
+          <span>Acortar y copiar link</span>
         </button>
 
         <button
@@ -892,7 +914,7 @@
           class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
         >
           <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-          <span>Ver diagnóstico de enlace</span>
+          <span>Ver diagnóstico Shorten World</span>
         </button>
 
         <button
@@ -1406,7 +1428,7 @@
           <div class="lg:col-span-6 text-white space-y-5">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Tu tienda lista para recibir pedidos por WhatsApp • Resiliente</span>
+              <span>Tu tienda lista para recibir pedidos por WhatsApp • Shorten World</span>
             </div>
 
             <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
@@ -1414,7 +1436,7 @@
             </h2>
 
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Incluye compresión automática de imágenes, manejo seguro de errores 401 y enlace portátil.
+              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Incluye compresión automática de imágenes, acortamiento con Shorten World y fallback automático a enlace directo.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
@@ -1550,7 +1572,7 @@
               <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">4</span>
               <h4 class="text-base font-extrabold text-slate-900">Comparte y vende</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Copia tu enlace directo o acortado y recibe los carritos detallados en tu WhatsApp.
+                Acorta tu enlace con Shorten World o usa el enlace directo (#v=...) y recibe pedidos por WhatsApp.
               </p>
             </div>
           </div>
@@ -1989,16 +2011,15 @@
   </div>
 
   <script>
-    // Configuración de Supabase y Bitly con manejo resiliente de errores y límites
-    const SUPABASE_CONFIG = {
-      url: 'https://omkxgsahhyjhvhyznymd.supabase.co',
-      publishableKey: '',
-      table: 'catalogos'
-    };
+    // =========================================================================
+    // CONFIGURACIÓN CENTRALIZADA DE SHORTEN WORLD REST API v1
+    // =========================================================================
+    const DEFAULT_SHORTEN_WORLD_API_KEY = '9bspxvarc9q4jfiowgh2ww2r3rad63yr';
+    const SHORTEN_WORLD_KEY_STORAGE = 'catalogo_shorten_world_api_key_v1';
 
-    const BITLY_CONFIG = {
-      accessToken: '',
-      apiUrl: 'https://api-ssl.bitly.com/v4/shorten',
+    const SHORTEN_WORLD_CONFIG = {
+      apiUrl: 'https://api.shortenworld.com/v1/entity/link/create',
+      apiKey: DEFAULT_SHORTEN_WORLD_API_KEY,
       maxSafeUrlLength: 2048
     };
 
@@ -2008,10 +2029,10 @@
     };
 
     const diagnosticState = {
-      supabaseStatus: 'Fallback local activo',
-      supabaseDetail: 'No se ha realizado prueba remota aún o la clave pública no está configurada; se usa almacenamiento local y hash compacto (#v=...).',
-      bitlyStatus: 'En espera',
-      bitlyDetail: 'Verifica el límite de 2048 caracteres antes de enviar a Bitly.',
+      shortenWorldStatus: 'Listo con clave',
+      shortenWorldDetail: 'Endpoint https://api.shortenworld.com/v1/entity/link/create configurado con payload { destination: targetUrl }. Hace fallback limpio a #v=... si falla o no devuelve enlace corto.',
+      lengthStatus: 'Dentro del límite',
+      lengthDetail: 'Las imágenes se comprimen a máx. 480px y calidad JPEG ~0.62 para mantener el enlace compacto.',
       lastGeneratedUrl: '',
       lastUrlLength: 0,
       lastLinkMode: 'Enlace directo (#v=...)'
@@ -2152,17 +2173,10 @@
     const AUTH_USERS_KEY = 'catalogo_admin_users_v1';
     const AUTH_SESSION_KEY = 'catalogo_admin_session_v1';
 
-    // Obtiene el identificador corto desde el hash (#id=...)
-    function getShortIdFromHash() {
-      const hash = window.location.hash || '';
-      const match = hash.match(/(?:^|[#&])id=([A-Za-z0-9\-_]+)/);
-      return match ? match[1] : null;
-    }
-
-    // Indica si la URL actual corresponde a un catálogo compartido
+    // Indica si la URL actual corresponde a un catálogo compartido (#v=... o #cat=...)
     function hasSharedHashInUrl() {
       const hash = window.location.hash || '';
-      return Boolean(getShortIdFromHash()) || /(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/.test(hash);
+      return /(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/.test(hash);
     }
 
     let isViewingSharedLink = hasSharedHashInUrl();
@@ -2177,136 +2191,157 @@
     let selectedPlanForRegister = 'free';
     let selectedUpgradePlanId = 'pro';
 
+    // Carga la clave guardada de Shorten World o usa la clave predeterminada
+    function initShortenWorldKey() {
+      try {
+        const stored = localStorage.getItem(SHORTEN_WORLD_KEY_STORAGE);
+        if (stored && stored.trim()) {
+          SHORTEN_WORLD_CONFIG.apiKey = stored.trim();
+        } else {
+          SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
+        }
+      } catch (e) {
+        SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
+      }
+      const inputEl = document.getElementById('shortenworld-api-key-input');
+      if (inputEl) inputEl.value = SHORTEN_WORLD_CONFIG.apiKey;
+    }
+
+    // Actualiza la clave de Shorten World desde el panel de diagnóstico
+    function updateShortenWorldKeyFromInput(val) {
+      const clean = String(val || '').trim();
+      SHORTEN_WORLD_CONFIG.apiKey = clean;
+      try {
+        if (clean) {
+          localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, clean);
+        } else {
+          localStorage.removeItem(SHORTEN_WORLD_KEY_STORAGE);
+        }
+      } catch (e) {}
+      refreshLinkPreviewOnly();
+    }
+
+    // Restaura la clave predeterminada de Shorten World
+    function resetDefaultShortenWorldKey() {
+      SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
+      try {
+        localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, DEFAULT_SHORTEN_WORLD_API_KEY);
+      } catch (e) {}
+      const inputEl = document.getElementById('shortenworld-api-key-input');
+      if (inputEl) inputEl.value = DEFAULT_SHORTEN_WORLD_API_KEY;
+      refreshLinkPreviewOnly();
+      showToast('Clave API de Shorten World restaurada');
+    }
+
+    // Extrae una URL corta válida desde distintas formas de respuesta JSON de Shorten World
+    function extractShortUrlFromShortenWorldResponse(data) {
+      if (!data || typeof data !== 'object') return null;
+      const candidates = [
+        data.shortUrl,
+        data.short_url,
+        data.url,
+        data.link,
+        data.destination,
+        data.data && data.data.shortUrl,
+        data.data && data.data.short_url,
+        data.data && data.data.url,
+        data.data && data.data.link,
+        data.link && data.link.shortUrl,
+        data.link && data.link.short_url,
+        data.link && data.link.url
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const candidate = candidates[i];
+        if (typeof candidate === 'string' && /^https?:\/\/\S+/i.test(candidate.trim())) {
+          return candidate.trim();
+        }
+      }
+      return null;
+    }
+
+    // Llama a Shorten World REST API v1 con payload { destination: targetUrl } y fallback limpio
+    async function shortenUrlWithShortenWorld(targetUrl) {
+      const cleanTarget = String(targetUrl || '').trim();
+      if (!cleanTarget) {
+        return {
+          ok: false,
+          shortUrl: null,
+          reason: 'URL de destino vacía; se usa enlace directo (#v=...).'
+        };
+      }
+
+      if (cleanTarget.length > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
+        return {
+          ok: false,
+          shortUrl: null,
+          reason: `La URL tiene ${cleanTarget.length} caracteres (> ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength}). Fallback limpio al enlace directo (#v=...).`
+        };
+      }
+
+      const apiKey = String(SHORTEN_WORLD_CONFIG.apiKey || '').trim();
+      if (!apiKey) {
+        return {
+          ok: false,
+          shortUrl: null,
+          reason: 'Clave API de Shorten World vacía; usando fallback al enlace directo (#v=...).'
+        };
+      }
+
+      try {
+        const response = await fetch(SHORTEN_WORLD_CONFIG.apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+            'x-api-key': apiKey
+          },
+          body: JSON.stringify({ destination: cleanTarget })
+        });
+
+        if (!response.ok) {
+          return {
+            ok: false,
+            shortUrl: null,
+            reason: `Shorten World respondió HTTP ${response.status}. Fallback limpio al enlace directo (#v=...).`
+          };
+        }
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (parseErr) {
+          payload = null;
+        }
+
+        const shortLink = extractShortUrlFromShortenWorldResponse(payload);
+        if (shortLink) {
+          return {
+            ok: true,
+            shortUrl: shortLink,
+            reason: 'Enlace acortado exitosamente con Shorten World REST API v1.'
+          };
+        }
+
+        return {
+          ok: false,
+          shortUrl: null,
+          reason: 'Shorten World no devolvió una URL corta válida en este entorno; usando enlace directo (#v=...).'
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          shortUrl: null,
+          reason: `Sin conexión o bloqueo CORS en este entorno (${err && err.message ? err.message : 'red'}). Fallback limpio al enlace directo (#v=...).`
+        };
+      }
+    }
+
     // Obtiene la configuración extendida del catálogo con valores por defecto
     function getCatalogSettings() {
       return {
         ...DEFAULT_SETTINGS,
         ...((appState && appState.settings) || {})
       };
-    }
-
-    // Valida si Supabase tiene URL y clave pública utilizables
-    function isSupabaseReady() {
-      try {
-        const cleanUrl = String(SUPABASE_CONFIG.url || '').trim();
-        const key = String(SUPABASE_CONFIG.publishableKey || '').trim();
-        if (!cleanUrl || !key) return false;
-        const parsed = new URL(cleanUrl);
-        return parsed.protocol === 'https:' && parsed.hostname.endsWith('.supabase.co');
-      } catch (e) {
-        return false;
-      }
-    }
-
-    // Genera un identificador corto para guardar en la nube
-    function generateShortId(length = 6) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-      let code = '';
-      for (let i = 0; i < length; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return code;
-    }
-
-    // Guarda el catálogo en Supabase manejando 401/403/404 y errores de red de forma segura
-    async function saveCatalogToSupabase(stateObj, customConfig = null) {
-      const cfgUrl = String((customConfig && customConfig.url) ?? SUPABASE_CONFIG.url ?? '').trim();
-      const cfgKey = String((customConfig && customConfig.publishableKey) ?? SUPABASE_CONFIG.publishableKey ?? '').trim();
-      const tableName = String((customConfig && customConfig.table) ?? SUPABASE_CONFIG.table ?? 'catalogos').trim();
-
-      if (!cfgUrl || !cfgKey) {
-        diagnosticState.supabaseStatus = 'No configurado / Fallback local';
-        diagnosticState.supabaseDetail = 'Falta clave pública (publishableKey) en SUPABASE_CONFIG. Se usa enlace directo con hash (#v=...) y localStorage.';
-        updateDiagnosticsUI();
-        return null;
-      }
-
-      let baseUrl = '';
-      try {
-        const u = new URL(cfgUrl);
-        baseUrl = `${u.origin}`;
-      } catch (e) {
-        diagnosticState.supabaseStatus = 'URL inválida / Fallback local';
-        diagnosticState.supabaseDetail = 'La URL de Supabase no tiene un formato válido. Fallback local activo.';
-        updateDiagnosticsUI();
-        return null;
-      }
-
-      const endpoint = `${baseUrl}/rest/v1/${tableName}`;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const shortId = generateShortId(6);
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': cfgKey,
-              'Authorization': `Bearer ${cfgKey}`,
-              'Prefer': 'return=representation'
-            },
-            body: JSON.stringify({ id: shortId, data: stateObj })
-          });
-
-          if (res.ok) {
-            diagnosticState.supabaseStatus = 'Conectado (201/200)';
-            diagnosticState.supabaseDetail = `Catálogo guardado en ${baseUrl} con ID corto #id=${shortId}.`;
-            updateDiagnosticsUI();
-            return shortId;
-          }
-
-          if (res.status === 401 || res.status === 403) {
-            diagnosticState.supabaseStatus = `HTTP ${res.status} (Unauthorized / RLS)`;
-            diagnosticState.supabaseDetail = `Supabase rechazó la petición (${res.status}). Fallback automático activo: compartiendo mediante hash compacto (#v=...) sin interrumpir la sesión.`;
-            updateDiagnosticsUI();
-            return null;
-          }
-
-          diagnosticState.supabaseStatus = `HTTP ${res.status} / Fallback local`;
-          diagnosticState.supabaseDetail = `Respuesta no exitosa (${res.status}) desde Supabase. Fallback local con hash (#v=...) activado.`;
-          updateDiagnosticsUI();
-          return null;
-        } catch (err) {
-          diagnosticState.supabaseStatus = 'Error de red / Fallback local';
-          diagnosticState.supabaseDetail = `No se pudo contactar con Supabase (${err && err.message ? err.message : 'red'}). Fallback local activo.`;
-          updateDiagnosticsUI();
-          return null;
-        }
-      }
-      return null;
-    }
-
-    // Carga un catálogo compartido desde Supabase usando su ID corto de forma resiliente
-    async function loadCatalogFromSupabaseById(shortId) {
-      if (!isSupabaseReady() || !shortId) return null;
-      try {
-        const cleanUrl = String(SUPABASE_CONFIG.url || '').trim().replace(/\/+$/, '');
-        const endpoint = `${cleanUrl}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.${encodeURIComponent(shortId)}&select=data`;
-        const res = await fetch(endpoint, {
-          headers: {
-            'apikey': SUPABASE_CONFIG.publishableKey,
-            'Authorization': `Bearer ${SUPABASE_CONFIG.publishableKey}`
-          }
-        });
-        if (!res.ok) {
-          diagnosticState.supabaseStatus = `HTTP ${res.status} al leer`;
-          diagnosticState.supabaseDetail = `No se pudo leer el ID ${shortId} (${res.status}). Se usa el estado local/hash disponible.`;
-          updateDiagnosticsUI();
-          return null;
-        }
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows[0] && rows[0].data) {
-          diagnosticState.supabaseStatus = 'Conectado';
-          diagnosticState.supabaseDetail = `Catálogo cargado desde Supabase (#id=${shortId}).`;
-          updateDiagnosticsUI();
-          return normalizeLoadedState(rows[0].data);
-        }
-        return null;
-      } catch (err) {
-        diagnosticState.supabaseStatus = 'Fallback local activo';
-        diagnosticState.supabaseDetail = 'Error de red al consultar Supabase; se mantiene el estado local.';
-        updateDiagnosticsUI();
-        return null;
-      }
     }
 
     // Normaliza cualquier estado cargado para garantizar estructura y precios consistentes
@@ -2773,20 +2808,6 @@
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
-    }
-
-    // Hidrata un catálogo compartido si viene con #id=... en la URL
-    async function hydrateSharedCatalogFromCloud() {
-      const shortId = getShortIdFromHash();
-      if (!shortId) return;
-      try {
-        const remoteState = await loadCatalogFromSupabaseById(shortId);
-        if (remoteState) {
-          appState = remoteState;
-          activeCategoryId = 'all';
-          renderAll();
-        }
-      } catch (err) {}
     }
 
     // Guarda el estado en localStorage si no está en enlace compartido
@@ -3391,7 +3412,7 @@
             heroBlur.style.backgroundImage = '';
           }
           if (heroOverlay) {
-            heroOverlay.className = 'absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/45 transition-opacity';
+            overlay.className = 'absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/45 transition-opacity';
             heroOverlay.classList.remove('hidden');
           }
           if (heroDefaultContent) heroDefaultContent.classList.remove('hidden');
@@ -4105,7 +4126,7 @@
         { label: 'Portada / Inicio', href: '#inicio', icon: 'home', action: () => closeDrawer() },
         { label: 'Información de la tienda', href: '#datos-empresa', icon: 'building-2', action: () => { closeDrawer(); toggleCompanySection(true); } },
         { label: 'Secciones del catálogo', href: '#catalogo-productos', icon: 'grid', action: () => closeDrawer() },
-        { label: 'Diagnóstico y enlaces', href: '#link-diagnostics-section', icon: 'activity', action: () => { closeDrawer(); scrollToDiagnosticsPanel(); } }
+        { label: 'Diagnóstico y Shorten World', href: '#link-diagnostics-section', icon: 'link-2', action: () => { closeDrawer(); scrollToDiagnosticsPanel(); } }
       ];
 
       links.forEach(item => {
@@ -4799,69 +4820,11 @@
       });
     }
 
-    // Construye el enlace base con hash compacto (#v=...)
+    // Construye el enlace directo con hash compacto (#v=...)
     function buildDirectHashCatalogUrl() {
       const baseHref = window.location.href.split('#')[0];
       const encoded = encodeCatalogToHash(appState);
       return `${baseHref}#v=${encoded}`;
-    }
-
-    // Acorta una URL con Bitly validando token y límite de 2048 caracteres
-    async function shortenUrlWithBitlyResilient(longUrl) {
-      const len = String(longUrl || '').length;
-      if (len > BITLY_CONFIG.maxSafeUrlLength) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: `La URL tiene ${len} caracteres y supera el límite seguro de Bitly (${BITLY_CONFIG.maxSafeUrlLength}). Se usa enlace directo (#v=...).`
-        };
-      }
-
-      const token = String(BITLY_CONFIG.accessToken || '').trim();
-      if (!token) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: `Longitud dentro del límite (${len}/${BITLY_CONFIG.maxSafeUrlLength} caracteres). Token de Bitly no configurado; se usa enlace directo (#v=...).`
-        };
-      }
-
-      try {
-        const res = await fetch(BITLY_CONFIG.apiUrl, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ long_url: longUrl })
-        });
-        if (!res.ok) {
-          return {
-            ok: false,
-            shortUrl: null,
-            reason: `Bitly respondió HTTP ${res.status}. Se usa enlace directo (#v=...) sin interrupciones.`
-          };
-        }
-        const data = await res.json();
-        if (data && data.link) {
-          return {
-            ok: true,
-            shortUrl: data.link,
-            reason: `Enlace acortado con Bitly (${len}/${BITLY_CONFIG.maxSafeUrlLength} caracteres).`
-          };
-        }
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: 'Respuesta sin enlace de Bitly; se usa enlace directo (#v=...).'
-        };
-      } catch (err) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: 'Error de red con Bitly; se usa enlace directo (#v=...).'
-        };
-      }
     }
 
     // Actualiza la vista previa en vivo del enlace y el medidor de 2048 caracteres
@@ -4871,18 +4834,26 @@
       diagnosticState.lastGeneratedUrl = directUrl;
       diagnosticState.lastUrlLength = len;
 
-      if (len > BITLY_CONFIG.maxSafeUrlLength) {
-        diagnosticState.bitlyStatus = 'Supera 2048 car. (Directo)';
-        diagnosticState.bitlyDetail = `La URL mide ${len} caracteres (> ${BITLY_CONFIG.maxSafeUrlLength}). Se evita enviar a Bitly y se usa el enlace directo #v=...`;
+      if (len > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
+        diagnosticState.lengthStatus = 'Supera 2048 car.';
+        diagnosticState.lengthDetail = `La URL mide ${len} caracteres (> ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength}). Se evita acortar y se usa el enlace directo #v=...`;
         diagnosticState.lastLinkMode = 'Enlace directo (> 2048 car.)';
-      } else if (!String(BITLY_CONFIG.accessToken || '').trim()) {
-        diagnosticState.bitlyStatus = 'Directo listo (#v=...)';
-        diagnosticState.bitlyDetail = `Longitud actual: ${len}/${BITLY_CONFIG.maxSafeUrlLength} caracteres. Token Bitly no configurado; enlace directo listo.`;
-        diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
       } else {
-        diagnosticState.bitlyStatus = 'Listo para Bitly';
-        diagnosticState.bitlyDetail = `Longitud válida (${len}/${BITLY_CONFIG.maxSafeUrlLength} caracteres) para acortar con Bitly.`;
-        diagnosticState.lastLinkMode = 'Bitly / Directo';
+        diagnosticState.lengthStatus = 'Dentro del límite';
+        diagnosticState.lengthDetail = `Longitud actual: ${len}/${SHORTEN_WORLD_CONFIG.maxSafeUrlLength} caracteres. Lista para Shorten World o uso directo.`;
+        diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
+      }
+
+      const hasKey = Boolean(String(SHORTEN_WORLD_CONFIG.apiKey || '').trim());
+      if (!hasKey) {
+        diagnosticState.shortenWorldStatus = 'Sin clave (Fallback)';
+        diagnosticState.shortenWorldDetail = 'No hay clave API activa; se usará el enlace directo (#v=...) automáticamente.';
+      } else if (len > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
+        diagnosticState.shortenWorldStatus = 'Fallback directo';
+        diagnosticState.shortenWorldDetail = `URL > ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength} caracteres; fallback limpio a #v=...`;
+      } else {
+        diagnosticState.shortenWorldStatus = 'Clave configurada';
+        diagnosticState.shortenWorldDetail = 'Listo para enviar POST a Shorten World REST API v1 con { destination }.';
       }
 
       updateDiagnosticsUI();
@@ -4890,40 +4861,40 @@
 
     // Refresca todos los elementos visuales del apartado de diagnóstico
     function updateDiagnosticsUI() {
-      const supBadge = document.getElementById('diag-supabase-badge');
-      const supDetail = document.getElementById('diag-supabase-detail');
-      const supEndpoint = document.getElementById('diag-supabase-endpoint');
-      const bitlyBadge = document.getElementById('diag-bitly-badge');
-      const bitlyDetail = document.getElementById('diag-bitly-detail');
+      const swBadge = document.getElementById('diag-shortenworld-badge');
+      const swDetail = document.getElementById('diag-shortenworld-detail');
+      const swEndpoint = document.getElementById('diag-shortenworld-endpoint');
+      const lenBadge = document.getElementById('diag-length-badge');
+      const lenDetail = document.getElementById('diag-length-detail');
       const lenLabel = document.getElementById('diag-url-length-label');
       const lenBar = document.getElementById('diag-url-length-bar');
       const modeTag = document.getElementById('diag-link-mode-tag');
       const previewInput = document.getElementById('diag-live-link-preview');
 
-      if (supBadge) {
-        supBadge.textContent = diagnosticState.supabaseStatus;
-        const isOk = diagnosticState.supabaseStatus.startsWith('Conectado');
-        supBadge.className = isOk
+      const hasKey = Boolean(String(SHORTEN_WORLD_CONFIG.apiKey || '').trim());
+      if (swBadge) {
+        swBadge.textContent = diagnosticState.shortenWorldStatus;
+        swBadge.className = hasKey && diagnosticState.shortenWorldStatus !== 'Sin clave (Fallback)'
           ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800'
           : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
       }
-      if (supDetail) supDetail.textContent = diagnosticState.supabaseDetail;
-      if (supEndpoint) {
-        supEndpoint.textContent = `Endpoint: ${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table} • Key: ${SUPABASE_CONFIG.publishableKey ? 'Configurada' : 'Vacía (Fallback)'}`;
+      if (swDetail) swDetail.textContent = diagnosticState.shortenWorldDetail;
+      if (swEndpoint) {
+        swEndpoint.textContent = `POST ${SHORTEN_WORLD_CONFIG.apiUrl} • Key: ${hasKey ? 'Configurada' : 'Vacía'}`;
       }
 
       const len = diagnosticState.lastUrlLength || buildDirectHashCatalogUrl().length;
-      const maxLen = BITLY_CONFIG.maxSafeUrlLength;
+      const maxLen = SHORTEN_WORLD_CONFIG.maxSafeUrlLength;
       const pct = Math.min(100, Math.round((len / maxLen) * 100));
       const exceeds = len > maxLen;
 
-      if (bitlyBadge) {
-        bitlyBadge.textContent = diagnosticState.bitlyStatus;
-        bitlyBadge.className = exceeds
+      if (lenBadge) {
+        lenBadge.textContent = diagnosticState.lengthStatus;
+        lenBadge.className = exceeds
           ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800'
           : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
       }
-      if (bitlyDetail) bitlyDetail.textContent = diagnosticState.bitlyDetail;
+      if (lenDetail) lenDetail.textContent = diagnosticState.lengthDetail;
       if (lenLabel) lenLabel.textContent = `${len} / ${maxLen} caracteres`;
       if (lenBar) {
         lenBar.style.width = `${pct}%`;
@@ -4937,75 +4908,47 @@
       if (previewInput) previewInput.value = diagnosticState.lastGeneratedUrl || buildDirectHashCatalogUrl();
     }
 
-    // Ejecuta diagnóstico completo de Supabase, longitud de URL y Bitly sin romper la app
-    async function runLinkAndServicesDiagnostic(showFeedbackToast = false) {
+    // Ejecuta diagnóstico de prueba contra Shorten World sin romper la aplicación
+    async function runShortenWorldDiagnostic(showFeedbackToast = false) {
       refreshLinkPreviewOnly();
+      const directUrl = buildDirectHashCatalogUrl();
+      const res = await shortenUrlWithShortenWorld(directUrl);
 
-      if (!isSupabaseReady()) {
-        diagnosticState.supabaseStatus = 'Fallback local activo';
-        diagnosticState.supabaseDetail = 'Supabase no tiene clave pública configurada (401 evitado). El catálogo funciona con localStorage y hash compacto (#v=...).';
+      if (res.ok && res.shortUrl) {
+        diagnosticState.shortenWorldStatus = 'Conectado / Acortado';
+        diagnosticState.shortenWorldDetail = res.reason;
+        diagnosticState.lastGeneratedUrl = res.shortUrl;
+        diagnosticState.lastUrlLength = res.shortUrl.length;
+        diagnosticState.lastLinkMode = 'Shorten World Link';
       } else {
-        try {
-          const cleanUrl = String(SUPABASE_CONFIG.url || '').trim().replace(/\/+$/, '');
-          const testEndpoint = `${cleanUrl}/rest/v1/${SUPABASE_CONFIG.table}?select=id&limit=1`;
-          const res = await fetch(testEndpoint, {
-            headers: {
-              'apikey': SUPABASE_CONFIG.publishableKey,
-              'Authorization': `Bearer ${SUPABASE_CONFIG.publishableKey}`
-            }
-          });
-          if (res.ok) {
-            diagnosticState.supabaseStatus = 'Conectado';
-            diagnosticState.supabaseDetail = `Conexión verificada con Supabase (${res.status}).`;
-          } else {
-            diagnosticState.supabaseStatus = `HTTP ${res.status} / Fallback local`;
-            diagnosticState.supabaseDetail = `Supabase respondió HTTP ${res.status}. Fallback automático a hash (#v=...) y localStorage activo.`;
-          }
-        } catch (err) {
-          diagnosticState.supabaseStatus = 'Fallback local activo';
-          diagnosticState.supabaseDetail = 'No se alcanzó Supabase por red; fallback local activo.';
-        }
-      }
-
-      const bitlyCheck = await shortenUrlWithBitlyResilient(diagnosticState.lastGeneratedUrl);
-      if (bitlyCheck.ok && bitlyCheck.shortUrl) {
-        diagnosticState.bitlyStatus = 'Acortado con Bitly';
-        diagnosticState.bitlyDetail = bitlyCheck.reason;
-        diagnosticState.lastGeneratedUrl = bitlyCheck.shortUrl;
-        diagnosticState.lastUrlLength = bitlyCheck.shortUrl.length;
-        diagnosticState.lastLinkMode = 'Bitly Short Link';
-      } else {
-        diagnosticState.bitlyDetail = bitlyCheck.reason;
+        diagnosticState.shortenWorldStatus = 'Fallback directo activo';
+        diagnosticState.shortenWorldDetail = res.reason;
+        diagnosticState.lastGeneratedUrl = directUrl;
+        diagnosticState.lastUrlLength = directUrl.length;
+        diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
       }
 
       updateDiagnosticsUI();
       if (showFeedbackToast) {
-        showToast('Diagnóstico de Supabase, Bitly y URL completado');
+        showToast(res.ok ? 'Shorten World respondió con enlace corto' : 'Fallback directo listo (#v=...)');
       }
     }
 
-    // Genera y copia el enlace compartible usando Supabase/Bitly con fallback automático a #v=...
+    // Genera el enlace directo (#v=...), intenta acortar con Shorten World y copia el resultado
     async function copyShareableCatalogLink() {
       const directUrl = buildDirectHashCatalogUrl();
       let finalUrl = directUrl;
 
-      const shortId = await saveCatalogToSupabase(appState);
-      if (shortId) {
-        const baseHref = window.location.href.split('#')[0];
-        finalUrl = `${baseHref}#id=${shortId}`;
-        diagnosticState.lastLinkMode = `Supabase (#id=${shortId})`;
+      const swRes = await shortenUrlWithShortenWorld(directUrl);
+      if (swRes.ok && swRes.shortUrl) {
+        finalUrl = swRes.shortUrl;
+        diagnosticState.shortenWorldStatus = 'Acortado';
+        diagnosticState.shortenWorldDetail = swRes.reason;
+        diagnosticState.lastLinkMode = 'Shorten World Link';
       } else {
+        diagnosticState.shortenWorldStatus = 'Fallback directo activo';
+        diagnosticState.shortenWorldDetail = swRes.reason;
         diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-      }
-
-      const bitlyRes = await shortenUrlWithBitlyResilient(finalUrl);
-      if (bitlyRes.ok && bitlyRes.shortUrl) {
-        finalUrl = bitlyRes.shortUrl;
-        diagnosticState.bitlyStatus = 'Acortado con Bitly';
-        diagnosticState.bitlyDetail = bitlyRes.reason;
-        diagnosticState.lastLinkMode = 'Bitly Short Link';
-      } else {
-        diagnosticState.bitlyDetail = bitlyRes.reason;
       }
 
       diagnosticState.lastGeneratedUrl = finalUrl;
@@ -5013,7 +4956,7 @@
       updateDiagnosticsUI();
 
       copyTextToClipboard(finalUrl);
-      showToast('Enlace del catálogo copiado al portapapeles');
+      showToast(swRes.ok ? 'Enlace corto de Shorten World copiado' : 'Enlace directo del catálogo copiado');
     }
 
     // Copia exactamente el enlace mostrado en la vista previa en vivo
@@ -5226,11 +5169,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      initShortenWorldKey();
       renderAll();
       initDraggableCartBall();
       document.addEventListener('paste', handleGlobalPasteImage);
-      hydrateSharedCatalogFromCloud();
-      runLinkAndServicesDiagnostic(false);
     });
   </script>
 </body>
