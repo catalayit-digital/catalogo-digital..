@@ -4630,7 +4630,10 @@
       showToast('Generando link...');
       const longUrl = await buildShareableCatalogUrl();
       const shortUrl = typeof getShortCatalogLink === 'function'
-        ? await getShortCatalogLink('', longUrl)
+    let shortUrl = longUrl;
+try {
+  shortUrl = await getShortCatalogLink('', longUrl);
+} catch (_) {}
         : longUrl;
 
       const copied = await copyTextWithFallback(shortUrl);
