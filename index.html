@@ -4967,7 +4967,7 @@
       );
 
       try {
-        return await shortenUrlWithBitly(shareUrl, customToken);
+        return await shortenUrlWithBitly(shareUrl, "c5b17d7da1a716615bcdae416fd76937409541b7");
       } catch (err) {
         console.warn('No se pudo acortar con Bitly, usando enlace directo:', err.message);
         return shareUrl;
