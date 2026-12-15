@@ -432,7 +432,15 @@
             class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
           >
             <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span>Copiar link</span>
+            <span>Copiar enlace</span>
+          </button>
+          <button
+            type="button"
+            onclick="openTinyUrlShortener()"
+            class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+          >
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Acortar enlace</span>
           </button>
           <button
             type="button"
@@ -505,7 +513,15 @@
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
             >
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Acortar y copiar enlace</span>
+              <span>Copiar enlace</span>
+            </button>
+            <button
+              type="button"
+              onclick="openTinyUrlShortener()"
+              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
+            >
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Acortar enlace</span>
             </button>
           </div>
         </div>
@@ -601,7 +617,15 @@
               class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
             >
               <i data-lucide="check-square" class="w-4 h-4"></i>
-              <span>Copiar este enlace</span>
+              <span>Copiar enlace</span>
+            </button>
+            <button
+              type="button"
+              onclick="openTinyUrlShortener()"
+              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
+            >
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+              <span>Acortar enlace</span>
             </button>
           </div>
         </div>
@@ -905,7 +929,16 @@
           class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
         >
           <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span>Acortar y copiar link</span>
+          <span>Copiar enlace</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openTinyUrlShortener()"
+          class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Acortar enlace</span>
         </button>
 
         <button
@@ -2012,10 +2045,11 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN CENTRALIZADA DE SHORTEN WORLD REST API v1
+    // CONFIGURACIÓN CENTRALIZADA DE SHORTEN WORLD REST API v1 Y TINYURL
     // =========================================================================
     const DEFAULT_SHORTEN_WORLD_API_KEY = '9bspxvarc9q4jfiowgh2ww2r3rad63yr';
     const SHORTEN_WORLD_KEY_STORAGE = 'catalogo_shorten_world_api_key_v1';
+    const TINYURL_REDIRECT_URL = 'https://tinyurl.com';
 
     const SHORTEN_WORLD_CONFIG = {
       apiUrl: 'https://api.shortenworld.com/v1/entity/link/create',
@@ -2190,6 +2224,12 @@
     let activeDetailProductId = null;
     let selectedPlanForRegister = 'free';
     let selectedUpgradePlanId = 'pro';
+
+    // Redirige directamente a https://tinyurl.com en una nueva pestaña
+    function openTinyUrlShortener() {
+      window.open(TINYURL_REDIRECT_URL, '_blank', 'noopener,noreferrer');
+      showToast('Abriendo TinyURL en una nueva pestaña...');
+    }
 
     // Carga la clave guardada de Shorten World o usa la clave predeterminada
     function initShortenWorldKey() {
@@ -4344,20 +4384,23 @@
       document.getElementById('product-modal').classList.add('hidden');
     }
 
-    // Actualiza vista previa desde URL en el formulario de producto
-    function updatePreviewFromUrl(url) {
-      const trimmed = (url || '').trim();
-      document.getElementById('product-preview-img').src = trimmed || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
-      const overlay = document.getElementById('product-image-delete-overlay');
-      if (overlay) overlay.classList.add('hidden');
-    }
-
-    // Procesa foto subida desde archivo para un producto con compresión compacta
+    // Procesa foto subida desde archivo para un producto
     function handleImageUpload(ev) {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       processImageFileToDataUrl(f, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyProductImageData);
       ev.target.value = '';
+    }
+
+    // Actualiza la vista previa al escribir o pegar una URL de imagen
+    function updatePreviewFromUrl(url) {
+      const preview = document.getElementById('product-preview-img');
+      const trimmed = (url || '').trim();
+      preview.src = trimmed || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
+      if (!trimmed) {
+        const overlay = document.getElementById('product-image-delete-overlay');
+        if (overlay) overlay.classList.add('hidden');
+      }
     }
 
     // Guarda producto nuevo o editado
@@ -4366,48 +4409,29 @@
       if (!currentUser || isViewingSharedLink) return;
       const id = document.getElementById('edit-product-id').value;
       const name = document.getElementById('input-product-name').value.trim();
-      const rawPriceInput = document.getElementById('input-product-price').value.trim();
-      const categoryId = document.getElementById('input-product-category').value;
-      const description = document.getElementById('input-product-description').value.trim();
-      const image = document.getElementById('input-product-image').value.trim();
-
+      const rawInputPrice = document.getElementById('input-product-price').value.trim();
+      const enteredAmount = parseRawNumberFromFormattedPrice(rawInputPrice);
       const cfg = getActiveCurrencyConfig();
-      const enteredAmount = parseRawNumberFromFormattedPrice(rawPriceInput);
       const priceCOP = enteredAmount / (cfg.rateFromCOP || 1);
       const formattedPrice = formatPriceForCurrency(priceCOP, cfg.code, appState.settings);
+      const categoryId = document.getElementById('input-product-category').value;
+      const description = document.getElementById('input-product-description').value.trim();
+      const image = document.getElementById('input-product-image').value.trim() || 'https://placehold.co/600x600/f1f5f9/64748b?text=Producto';
 
-      if (!name || !enteredAmount) {
-        showToast('Ingresa un nombre y un precio numérico válido');
-        return;
-      }
+      if (!name || !rawInputPrice) return;
 
       if (id) {
         const idx = appState.products.findIndex(p => p.id === id);
         if (idx !== -1) {
-          appState.products[idx] = {
-            ...appState.products[idx],
-            name,
-            priceCOP,
-            price: formattedPrice,
-            categoryId,
-            description,
-            image
-          };
+          appState.products[idx] = { ...appState.products[idx], name, priceCOP, price: formattedPrice, categoryId, description, image };
         }
         showToast('Producto actualizado');
       } else {
         if (!checkPlanPermission('addProduct')) return;
-        appState.products.unshift({
-          id: 'prod-' + Date.now(),
-          name,
-          priceCOP,
-          price: formattedPrice,
-          categoryId,
-          description,
-          image
-        });
+        appState.products.unshift({ id: 'prod-' + Date.now(), name, priceCOP, price: formattedPrice, categoryId, description, image });
         showToast('Producto agregado al catálogo');
       }
+
       saveState();
       closeProductModal();
       renderAll();
@@ -4416,7 +4440,7 @@
       }
     }
 
-    // Elimina un producto del catálogo
+    // Elimina un producto con confirmación
     function deleteProduct(productId) {
       if (!currentUser || isViewingSharedLink) return;
       const prod = appState.products.find(p => p.id === productId);
@@ -4426,7 +4450,7 @@
         'Esta acción quitará el producto de tu catálogo.',
         () => {
           appState.products = appState.products.filter(p => p.id !== productId);
-          cartItems = cartItems.filter(item => item.id !== productId);
+          cartItems = cartItems.filter(item => item.productId !== productId);
           saveCart();
           saveState();
           renderAll();
@@ -4443,13 +4467,23 @@
       const prod = appState.products.find(p => p.id === productId);
       if (!prod) return;
       activeDetailProductId = prod.id;
+      const cat = appState.categories.find(c => c.id === prod.categoryId);
       const s = getCatalogSettings();
       const cfg = getActiveCurrencyConfig();
       const { ratioClass, fitClass } = getImageDisplayClasses();
 
-      const cat = appState.categories.find(c => c.id === prod.categoryId);
-      document.getElementById('detail-store-label').textContent = appState.company?.name || 'Tienda';
+      const frame = document.getElementById('detail-image-frame');
+      if (frame) {
+        frame.className = `rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 ${ratioClass} shadow-sm`;
+      }
+
+      const imgEl = document.getElementById('detail-image');
+      imgEl.className = `w-full h-full ${fitClass}`;
+      imgEl.src = prod.image || 'https://placehold.co/800x800/f1f5f9/64748b?text=Producto';
+      imgEl.alt = prod.name;
+
       document.getElementById('detail-category-pill').textContent = cat ? cat.name : 'General';
+      document.getElementById('detail-store-label').textContent = appState.company?.name || 'Tienda';
       document.getElementById('detail-title').textContent = prod.name;
 
       const unitWithGeneralCOP = getEffectiveUnitPriceCOP(prod, 1);
@@ -4459,8 +4493,8 @@
       if (wholeNote) {
         if (s.wholesaleEnabled) {
           const minQty = Math.max(2, Number(s.wholesaleMinQty) || 4);
-          const wholeUnitCOP = getEffectiveUnitPriceCOP(prod, minQty);
-          wholeNote.textContent = `Precio al mayor desde ${minQty} unidades: ${formatPriceForCurrency(wholeUnitCOP, cfg.code, s)} c/u (-${s.wholesaleDiscount || 15}%)`;
+          const wPrice = formatPriceForCurrency(getEffectiveUnitPriceCOP(prod, minQty), cfg.code, s);
+          wholeNote.textContent = `Precio al mayor desde ${minQty} unidades: ${wPrice} c/u (-${s.wholesaleDiscount || 15}%)`;
           wholeNote.classList.remove('hidden');
         } else {
           wholeNote.classList.add('hidden');
@@ -4469,55 +4503,43 @@
 
       document.getElementById('detail-description').textContent = prod.description || 'Producto disponible en catálogo.';
 
-      const frame = document.getElementById('detail-image-frame');
-      if (frame) {
-        frame.className = `rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 ${ratioClass} shadow-sm`;
-      }
-      const imgEl = document.getElementById('detail-image');
-      imgEl.className = `w-full h-full ${fitClass}`;
-      imgEl.src = prod.image || 'https://placehold.co/800x800/f1f5f9/64748b?text=Producto';
-      imgEl.alt = prod.name;
-
-      const addCartBtn = document.getElementById('detail-add-cart-btn');
-      if (addCartBtn) {
-        addCartBtn.classList.toggle('hidden', !s.showCart);
-        addCartBtn.onclick = () => {
-          addToCart(prod.id);
-          closeProductDetail();
-          openCartDrawer();
-        };
+      const detailCartBtn = document.getElementById('detail-add-cart-btn');
+      if (detailCartBtn) {
+        detailCartBtn.classList.toggle('hidden', !s.showCart);
+        detailCartBtn.onclick = () => addToCart(prod.id, true);
       }
 
       const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
-      const waText = encodeURIComponent(`Hola *${appState.company?.name || 'Tienda'}*, me interesa este producto:\n• *${prod.name}* (${formatPriceForCurrency(unitWithGeneralCOP, cfg.code, s)})`);
+      const unitPriceFormatted = formatPriceForCurrency(unitWithGeneralCOP, cfg.code, s);
+      const waMsg = encodeURIComponent(`Hola *${appState.company?.name || 'Tienda'}*, me interesa este producto:\n• *${prod.name}* (${unitPriceFormatted})`);
       document.getElementById('detail-whatsapp-btn').href = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${waText}`
-        : `https://wa.me/?text=${waText}`;
+        ? `https://wa.me/${cleanPhone}?text=${waMsg}`
+        : `https://wa.me/?text=${waMsg}`;
 
       const editBtn = document.getElementById('detail-edit-btn');
-      if (editBtn) {
-        if (currentUser && isEditMode && !isViewingSharedLink) {
-          editBtn.classList.remove('hidden');
-          editBtn.onclick = () => {
-            closeProductDetail();
-            openProductModal(prod.id);
-          };
-        } else {
-          editBtn.classList.add('hidden');
-        }
+      if (currentUser && isEditMode && !isViewingSharedLink) {
+        editBtn.classList.remove('hidden');
+        editBtn.onclick = () => {
+          closeProductDetail();
+          openProductModal(prod.id);
+        };
+      } else {
+        editBtn.classList.add('hidden');
       }
 
       document.getElementById('product-detail-view').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
       refreshIcons();
     }
 
-    // Cierra la vista detallada del producto
+    // Cierra la vista detallada de producto
     function closeProductDetail() {
-      document.getElementById('product-detail-view').classList.add('hidden');
       activeDetailProductId = null;
+      document.getElementById('product-detail-view').classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
-    // Carga el carrito guardado en localStorage
+    // Carga los ítems del carrito desde localStorage
     function loadCart() {
       try {
         const raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -4535,226 +4557,12 @@
       } catch (e) {}
     }
 
-    // Agrega una unidad de un producto al carrito
-    function addToCart(productId) {
-      const prod = appState.products.find(p => p.id === productId);
-      if (!prod) return;
-      const baseCOP = typeof prod.priceCOP === 'number' && !Number.isNaN(prod.priceCOP)
-        ? prod.priceCOP
-        : parseRawNumberFromFormattedPrice(prod.price);
-      const existing = cartItems.find(item => item.id === prod.id);
-      if (existing) {
-        existing.qty += 1;
-        existing.priceCOP = baseCOP;
-      } else {
-        cartItems.push({
-          id: prod.id,
-          name: prod.name,
-          priceCOP: baseCOP,
-          image: prod.image || '',
-          qty: 1
-        });
-      }
-      saveCart();
-      renderCart();
-      showToast(`"${prod.name}" agregado al carrito`);
-    }
-
-    // Modifica la cantidad de un ítem en el carrito
-    function updateCartQty(productId, delta) {
-      const idx = cartItems.findIndex(item => item.id === productId);
-      if (idx === -1) return;
-      const nextQty = cartItems[idx].qty + delta;
-      if (nextQty <= 0) {
-        cartItems.splice(idx, 1);
-      } else {
-        cartItems[idx].qty = nextQty;
-      }
-      saveCart();
-      renderCart();
-    }
-
-    // Elimina un producto del carrito
-    function removeFromCart(productId) {
-      cartItems = cartItems.filter(item => item.id !== productId);
-      saveCart();
-      renderCart();
-      showToast('Producto quitado del carrito');
-    }
-
-    // Vacía por completo el carrito
-    function clearCart() {
-      cartItems = [];
-      saveCart();
-      renderCart();
-      showToast('Carrito vaciado');
-    }
-
-    // Calcula subtotal, descuento al mayor, impuesto y total en COP
-    function computeCartBreakdown() {
-      const s = getCatalogSettings();
-      let rawSubtotalCOP = 0;
-      let discountedSubtotalCOP = 0;
-
-      cartItems.forEach(item => {
-        const prodMatch = appState.products.find(p => p.id === item.id);
-        const unitBaseCOP = prodMatch
-          ? (typeof prodMatch.priceCOP === 'number' ? prodMatch.priceCOP : parseRawNumberFromFormattedPrice(prodMatch.price))
-          : (typeof item.priceCOP === 'number' ? item.priceCOP : parseRawNumberFromFormattedPrice(item.price));
-
-        const qty = item.qty || 1;
-        rawSubtotalCOP += unitBaseCOP * qty;
-        discountedSubtotalCOP += getEffectiveUnitPriceCOP({ priceCOP: unitBaseCOP }, qty) * qty;
-      });
-
-      const wholesaleSavingsCOP = Math.max(0, rawSubtotalCOP - discountedSubtotalCOP);
-      const taxRate = Number(s.orderTaxRate) || 0;
-      const taxAmountCOP = taxRate > 0 ? discountedSubtotalCOP * (taxRate / 100) : 0;
-      const finalTotalCOP = discountedSubtotalCOP + taxAmountCOP;
-
-      return {
-        rawSubtotalCOP,
-        discountedSubtotalCOP,
-        wholesaleSavingsCOP,
-        taxRate,
-        taxAmountCOP,
-        finalTotalCOP
-      };
-    }
-
-    // Renderiza el badge del carrito, la lista de artículos y el enlace de WhatsApp
-    function renderCart() {
-      const s = getCatalogSettings();
-      const cfg = getActiveCurrencyConfig();
-      const totalQty = cartItems.reduce((sum, item) => sum + (item.qty || 1), 0);
-
-      const badge = document.getElementById('floating-cart-badge');
-      if (badge) {
-        if (totalQty > 0 && s.showCart) {
-          badge.textContent = totalQty > 99 ? '99+' : String(totalQty);
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
-      }
-
-      const subCount = document.getElementById('cart-subtitle-count');
-      if (subCount) {
-        subCount.textContent = `${totalQty} ${totalQty === 1 ? 'producto seleccionado' : 'productos seleccionados'}`;
-      }
-
-      const listEl = document.getElementById('cart-items-list');
-      const emptyEl = document.getElementById('cart-empty-state');
-      const footerEl = document.getElementById('cart-footer');
-      if (!listEl || !emptyEl || !footerEl) return;
-
-      listEl.innerHTML = '';
-
-      if (cartItems.length === 0) {
-        emptyEl.classList.remove('hidden');
-        footerEl.classList.add('hidden');
-        refreshIcons();
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      footerEl.classList.remove('hidden');
-
-      let lines = [];
-
-      cartItems.forEach(item => {
-        const prodMatch = appState.products.find(p => p.id === item.id);
-        const unitBaseCOP = prodMatch
-          ? (typeof prodMatch.priceCOP === 'number' ? prodMatch.priceCOP : parseRawNumberFromFormattedPrice(prodMatch.price))
-          : (typeof item.priceCOP === 'number' ? item.priceCOP : parseRawNumberFromFormattedPrice(item.price));
-
-        const qty = item.qty || 1;
-        const unitEffectiveCOP = getEffectiveUnitPriceCOP({ priceCOP: unitBaseCOP }, qty);
-        const lineTotalCOP = unitEffectiveCOP * qty;
-        const unitFormatted = formatPriceForCurrency(unitEffectiveCOP, cfg.code, s);
-        const lineFormatted = formatPriceForCurrency(lineTotalCOP, cfg.code, s);
-
-        lines.push(`• ${qty}x *${item.name}* (${unitFormatted} c/u) = ${lineFormatted}`);
-
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80';
-        row.innerHTML = `
-          <img src="${escapeHtml(item.image || 'https://placehold.co/160x160/f1f5f9/64748b?text=Item')}" alt="${escapeHtml(item.name)}" onerror="this.src='https://placehold.co/160x160/f1f5f9/64748b?text=Sin+Imagen'" class="w-14 h-14 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
-          <div class="flex-1 min-w-0">
-            <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(item.name)}</h5>
-            <p class="text-[11px] text-slate-500">${escapeHtml(unitFormatted)} c/u</p>
-            <p class="text-xs font-extrabold text-brand mt-0.5">${escapeHtml(lineFormatted)}</p>
-            <div class="flex items-center gap-1.5 mt-2">
-              <button type="button" onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-100">-</button>
-              <span class="px-2 text-xs font-extrabold text-slate-800 tabular-nums">${qty}</span>
-              <button type="button" onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-100">+</button>
-              <button type="button" onclick="removeFromCart('${item.id}')" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Eliminar">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `;
-        listEl.appendChild(row);
-      });
-
-      const breakdown = computeCartBreakdown();
-      const subText = formatPriceForCurrency(breakdown.discountedSubtotalCOP, cfg.code, s);
-      const discText = formatPriceForCurrency(breakdown.wholesaleSavingsCOP, cfg.code, s);
-      const taxText = formatPriceForCurrency(breakdown.taxAmountCOP, cfg.code, s);
-      const totalText = formatPriceForCurrency(breakdown.finalTotalCOP, cfg.code, s);
-
-      const subEl = document.getElementById('cart-subtotal-amount');
-      if (subEl) subEl.textContent = subText;
-
-      const wholeRow = document.getElementById('cart-wholesale-row');
-      const wholeAmt = document.getElementById('cart-wholesale-amount');
-      if (wholeRow && wholeAmt) {
-        if (breakdown.wholesaleSavingsCOP > 0) {
-          wholeAmt.textContent = `-${discText}`;
-          wholeRow.classList.remove('hidden');
-          wholeRow.classList.add('flex');
-        } else {
-          wholeRow.classList.add('hidden');
-          wholeRow.classList.remove('flex');
-        }
-      }
-
-      const taxRow = document.getElementById('cart-tax-row');
-      const taxLbl = document.getElementById('cart-tax-label');
-      const taxAmt = document.getElementById('cart-tax-amount');
-      if (taxRow && taxLbl && taxAmt) {
-        if (breakdown.taxRate > 0) {
-          taxLbl.textContent = `Impuesto (${breakdown.taxRate}%)`;
-          taxAmt.textContent = taxText;
-          taxRow.classList.remove('hidden');
-          taxRow.classList.add('flex');
-        } else {
-          taxRow.classList.add('hidden');
-          taxRow.classList.remove('flex');
-        }
-      }
-
-      document.getElementById('cart-total-amount').textContent = totalText;
-
-      const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
-      const summaryLines = [`Subtotal: ${subText}`];
-      if (breakdown.wholesaleSavingsCOP > 0) summaryLines.push(`Descuento al mayor: -${discText}`);
-      if (breakdown.taxRate > 0) summaryLines.push(`Impuesto (${breakdown.taxRate}%): ${taxText}`);
-      summaryLines.push(`*Total estimado: ${totalText}*`);
-
-      const message = encodeURIComponent(
-        `Hola *${appState.company?.name || 'Tienda'}*, quiero realizar el siguiente pedido:\n\n${lines.join('\n')}\n\n${summaryLines.join('\n')}`
-      );
-      const checkoutBtn = document.getElementById('cart-whatsapp-checkout-btn');
-      checkoutBtn.href = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${message}`
-        : `https://wa.me/?text=${message}`;
-
-      refreshIcons();
-    }
-
     // Abre el panel lateral del carrito
     function openCartDrawer() {
+      if (!getCatalogSettings().showCart) {
+        showToast('El carrito está oculto en la configuración actual');
+        return;
+      }
       renderCart();
       document.getElementById('cart-backdrop').classList.remove('hidden');
       document.getElementById('cart-drawer').classList.remove('hidden');
@@ -4767,275 +4575,459 @@
       document.getElementById('cart-drawer').classList.add('hidden');
     }
 
-    // Hace movible la bola flotante del carrito y distingue clic de arrastre
+    // Agrega un producto al carrito y opcionalmente abre el carrito
+    function addToCart(productId, openAfter = false) {
+      if (!getCatalogSettings().showCart) return;
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cartItems.find(item => item.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cartItems.push({ productId, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      updateCartBadge();
+      showToast(`"${prod.name}" agregado al carrito`);
+      if (openAfter) openCartDrawer();
+    }
+
+    // Modifica la cantidad de un ítem en el carrito
+    function updateCartQty(productId, delta) {
+      const idx = cartItems.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+      const nextQty = cartItems[idx].qty + delta;
+      if (nextQty <= 0) {
+        cartItems.splice(idx, 1);
+      } else {
+        cartItems[idx].qty = nextQty;
+      }
+      saveCart();
+      renderCart();
+      updateCartBadge();
+    }
+
+    // Elimina un producto del carrito
+    function removeFromCart(productId) {
+      cartItems = cartItems.filter(item => item.productId !== productId);
+      saveCart();
+      renderCart();
+      updateCartBadge();
+    }
+
+    // Vacía por completo el carrito
+    function clearCart() {
+      cartItems = [];
+      saveCart();
+      renderCart();
+      updateCartBadge();
+      showToast('Carrito vaciado');
+    }
+
+    // Actualiza el contador del botón flotante del carrito
+    function updateCartBadge() {
+      const badge = document.getElementById('floating-cart-badge');
+      if (!badge) return;
+      const totalQty = cartItems.reduce((acc, item) => acc + (item.qty || 0), 0);
+      if (totalQty > 0) {
+        badge.textContent = totalQty > 99 ? '99+' : String(totalQty);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Renderiza productos, subtotal, descuento al mayor, impuesto y enlace de WhatsApp del carrito
+    function renderCart() {
+      const listEl = document.getElementById('cart-items-list');
+      const emptyEl = document.getElementById('cart-empty-state');
+      const footerEl = document.getElementById('cart-footer');
+      const subtitleEl = document.getElementById('cart-subtitle-count');
+      const totalEl = document.getElementById('cart-total-amount');
+      const subtotalEl = document.getElementById('cart-subtotal-amount');
+      const wholesaleRow = document.getElementById('cart-wholesale-row');
+      const wholesaleAmtEl = document.getElementById('cart-wholesale-amount');
+      const taxRow = document.getElementById('cart-tax-row');
+      const taxLabelEl = document.getElementById('cart-tax-label');
+      const taxAmtEl = document.getElementById('cart-tax-amount');
+      const waBtn = document.getElementById('cart-whatsapp-checkout-btn');
+      if (!listEl || !emptyEl || !footerEl) return;
+
+      const s = getCatalogSettings();
+      const cfg = getActiveCurrencyConfig();
+      const genDisc = Number(s.generalDiscount) || 0;
+      const minQty = Math.max(2, Number(s.wholesaleMinQty) || 4);
+      const wholeDisc = Number(s.wholesaleDiscount) || 0;
+      const taxRate = Math.max(0, Number(s.orderTaxRate) || 0);
+
+      const validItems = cartItems
+        .map(item => {
+          const prod = appState.products.find(p => p.id === item.productId);
+          return prod ? { ...item, product: prod } : null;
+        })
+        .filter(Boolean);
+
+      if (validItems.length !== cartItems.length) {
+        cartItems = validItems.map(({ productId, qty }) => ({ productId, qty }));
+        saveCart();
+      }
+
+      const totalQty = validItems.reduce((acc, item) => acc + item.qty, 0);
+      if (subtitleEl) {
+        subtitleEl.textContent = `${totalQty} ${totalQty === 1 ? 'producto seleccionado' : 'productos seleccionados'}`;
+      }
+
+      listEl.innerHTML = '';
+      if (validItems.length === 0) {
+        emptyEl.classList.remove('hidden');
+        footerEl.classList.add('hidden');
+        updateCartBadge();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      footerEl.classList.remove('hidden');
+
+      let rawSubtotalAfterGeneralCOP = 0;
+      let wholesaleDiscountCOP = 0;
+      let netSubtotalCOP = 0;
+      const lines = [];
+
+      validItems.forEach(({ product, qty }) => {
+        const baseCOP = typeof product.priceCOP === 'number' && !Number.isNaN(product.priceCOP)
+          ? product.priceCOP
+          : parseRawNumberFromFormattedPrice(product.price);
+
+        const unitWithGenCOP = genDisc > 0 && genDisc < 100 ? baseCOP * (1 - genDisc / 100) : baseCOP;
+        const unitFinalCOP = getEffectiveUnitPriceCOP(product, qty);
+        const lineRawCOP = unitWithGenCOP * qty;
+        const lineFinalCOP = unitFinalCOP * qty;
+        const lineSavingCOP = Math.max(0, lineRawCOP - lineFinalCOP);
+
+        rawSubtotalAfterGeneralCOP += lineRawCOP;
+        wholesaleDiscountCOP += lineSavingCOP;
+        netSubtotalCOP += lineFinalCOP;
+
+        const unitFormatted = formatPriceForCurrency(unitFinalCOP, cfg.code, s);
+        const lineFormatted = formatPriceForCurrency(lineFinalCOP, cfg.code, s);
+        const wholesaleTag = s.wholesaleEnabled && qty >= minQty && wholeDisc > 0
+          ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Mayorista -${wholeDisc}%</span>`
+          : '';
+
+        lines.push(`• ${qty}x *${product.name}* (${unitFormatted} c/u) = ${lineFormatted}`);
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80';
+        row.innerHTML = `
+          <img src="${escapeHtml(product.image || 'https://placehold.co/200x200/f1f5f9/64748b?text=Item')}" alt="${escapeHtml(product.name)}" onerror="this.src='https://placehold.co/200x200/f1f5f9/64748b?text=Sin+Imagen'" class="w-14 h-14 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(product.name)}</h5>
+            <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+              <p class="text-xs font-extrabold text-brand">${escapeHtml(lineFormatted)}</p>
+              ${wholesaleTag}
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <button type="button" onclick="updateCartQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center">-</button>
+              <span class="text-xs font-extrabold text-slate-800 min-w-[18px] text-center tabular-nums">${qty}</span>
+              <button type="button" onclick="updateCartQty('${product.id}', 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center">+</button>
+              <button type="button" onclick="removeFromCart('${product.id}')" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Quitar">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      const taxAmountCOP = taxRate > 0 ? netSubtotalCOP * (taxRate / 100) : 0;
+      const grandTotalCOP = netSubtotalCOP + taxAmountCOP;
+
+      if (subtotalEl) subtotalEl.textContent = formatPriceForCurrency(rawSubtotalAfterGeneralCOP, cfg.code, s);
+
+      if (wholesaleRow && wholesaleAmtEl) {
+        if (wholesaleDiscountCOP > 0) {
+          wholesaleRow.classList.remove('hidden');
+          wholesaleRow.classList.add('flex');
+          wholesaleAmtEl.textContent = `-${formatPriceForCurrency(wholesaleDiscountCOP, cfg.code, s)}`;
+        } else {
+          wholesaleRow.classList.add('hidden');
+          wholesaleRow.classList.remove('flex');
+        }
+      }
+
+      if (taxRow && taxLabelEl && taxAmtEl) {
+        if (taxRate > 0) {
+          taxRow.classList.remove('hidden');
+          taxRow.classList.add('flex');
+          taxLabelEl.textContent = `Impuesto (${taxRate}%)`;
+          taxAmtEl.textContent = formatPriceForCurrency(taxAmountCOP, cfg.code, s);
+        } else {
+          taxRow.classList.add('hidden');
+          taxRow.classList.remove('flex');
+        }
+      }
+
+      const formattedTotal = formatPriceForCurrency(grandTotalCOP, cfg.code, s);
+      if (totalEl) totalEl.textContent = formattedTotal;
+
+      const summaryParts = [
+        `Subtotal: ${formatPriceForCurrency(rawSubtotalAfterGeneralCOP, cfg.code, s)}`
+      ];
+      if (wholesaleDiscountCOP > 0) {
+        summaryParts.push(`Descuento al mayor: -${formatPriceForCurrency(wholesaleDiscountCOP, cfg.code, s)}`);
+      }
+      if (taxRate > 0) {
+        summaryParts.push(`Impuesto (${taxRate}%): ${formatPriceForCurrency(taxAmountCOP, cfg.code, s)}`);
+      }
+      summaryParts.push(`*Total: ${formattedTotal}*`);
+
+      const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
+      const message = encodeURIComponent(
+        `Hola *${appState.company?.name || 'Tienda'}*, quiero realizar el siguiente pedido:\n\n${lines.join('\n')}\n\n${summaryParts.join('\n')}`
+      );
+      if (waBtn) {
+        waBtn.href = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${message}`
+          : `https://wa.me/?text=${message}`;
+      }
+
+      updateCartBadge();
+      refreshIcons();
+    }
+
+    // Hace arrastrable el botón flotante del carrito y detecta clics limpios
     function initDraggableCartBall() {
       const ball = document.getElementById('floating-cart-ball');
       if (!ball) return;
 
-      let isPointerDown = false;
-      let hasDragged = false;
+      let isDragging = false;
+      let hasMoved = false;
       let startX = 0;
       let startY = 0;
-      let initialLeft = 0;
-      let initialTop = 0;
+      let origLeft = 0;
+      let origTop = 0;
 
       const clampPosition = (left, top) => {
-        const margin = 12;
-        const maxLeft = Math.max(margin, window.innerWidth - ball.offsetWidth - margin);
-        const maxTop = Math.max(70, window.innerHeight - ball.offsetHeight - margin);
+        const rect = ball.getBoundingClientRect();
+        const w = rect.width || 96;
+        const h = rect.height || 96;
+        const pad = 8;
+        const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+        const maxTop = Math.max(pad, window.innerHeight - h - pad);
         return {
-          left: Math.min(Math.max(margin, left), maxLeft),
-          top: Math.min(Math.max(70, top), maxTop)
+          left: Math.min(Math.max(pad, left), maxLeft),
+          top: Math.min(Math.max(pad, top), maxTop)
         };
       };
 
-      const onStart = (clientX, clientY) => {
+      const onPointerDown = e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
         const rect = ball.getBoundingClientRect();
-        isPointerDown = true;
-        hasDragged = false;
-        startX = clientX;
-        startY = clientY;
-        initialLeft = rect.left;
-        initialTop = rect.top;
+        isDragging = true;
+        hasMoved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+
         ball.style.left = `${rect.left}px`;
         ball.style.top = `${rect.top}px`;
         ball.style.right = 'auto';
         ball.style.bottom = 'auto';
-        ball.classList.remove('transition-transform');
+        ball.classList.remove('transition-transform', 'duration-150');
+        ball.classList.add('scale-105');
+        try { ball.setPointerCapture(e.pointerId); } catch (err) {}
       };
 
-      const onMove = (clientX, clientY) => {
-        if (!isPointerDown) return;
-        const dx = clientX - startX;
-        const dy = clientY - startY;
-        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-          hasDragged = true;
+      const onPointerMove = e => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          hasMoved = true;
         }
-        if (!hasDragged) return;
-        const clamped = clampPosition(initialLeft + dx, initialTop + dy);
-        ball.style.left = `${clamped.left}px`;
-        ball.style.top = `${clamped.top}px`;
+        if (hasMoved) {
+          const clamped = clampPosition(origLeft + dx, origTop + dy);
+          ball.style.left = `${clamped.left}px`;
+          ball.style.top = `${clamped.top}px`;
+        }
       };
 
-      const onEnd = () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        ball.classList.add('transition-transform');
-        if (!hasDragged) {
+      const onPointerUp = e => {
+        if (!isDragging) return;
+        isDragging = false;
+        ball.classList.remove('scale-105');
+        ball.classList.add('transition-transform', 'duration-150');
+        try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
+
+        if (!hasMoved) {
           openCartDrawer();
         }
       };
 
-      ball.addEventListener('mousedown', e => {
-        if (e.button !== 0) return;
-        onStart(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', onEnd);
-
-      ball.addEventListener('touchstart', e => {
-        if (!e.touches || !e.touches[0]) return;
-        onStart(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchmove', e => {
-        if (!isPointerDown || !e.touches || !e.touches[0]) return;
-        onMove(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchend', onEnd);
+      ball.addEventListener('pointerdown', onPointerDown);
+      ball.addEventListener('pointermove', onPointerMove);
+      ball.addEventListener('pointerup', onPointerUp);
+      ball.addEventListener('pointercancel', onPointerUp);
 
       window.addEventListener('resize', () => {
-        if (!ball.style.left || !ball.style.top) return;
-        const currentLeft = parseFloat(ball.style.left);
-        const currentTop = parseFloat(ball.style.top);
-        const clamped = clampPosition(currentLeft, currentTop);
-        ball.style.left = `${clamped.left}px`;
-        ball.style.top = `${clamped.top}px`;
+        if (ball.style.left && ball.style.top) {
+          const clamped = clampPosition(parseFloat(ball.style.left), parseFloat(ball.style.top));
+          ball.style.left = `${clamped.left}px`;
+          ball.style.top = `${clamped.top}px`;
+        }
       });
     }
 
-    // Construye el enlace directo portable (#v=...) del catálogo actual
-    function buildDirectCatalogShareUrl() {
+    // Construye la URL directa con hash (#v=...) para el catálogo actual
+    function buildDirectShareableCatalogUrl() {
       const encoded = encodeCatalogToHash(appState);
-      const baseHref = (window.location.href || '').split('#')[0];
+      const baseHref = window.location.href.split('#')[0];
       return `${baseHref}#v=${encoded}`;
     }
 
-    // Actualiza la vista previa de diagnóstico y longitud de URL sin hacer llamadas externas
-    function refreshLinkPreviewOnly() {
-      const directUrl = buildDirectCatalogShareUrl();
-      const len = directUrl.length;
-      const maxLen = SHORTEN_WORLD_CONFIG.maxSafeUrlLength;
-      const pct = Math.min(100, Math.round((len / maxLen) * 100));
-      const hasKey = Boolean((SHORTEN_WORLD_CONFIG.apiKey || '').trim());
+    // Actualiza la UI visual del apartado de diagnóstico de enlaces y Shorten World
+    function updateDiagnosticsUI(directUrl, activeDisplayUrl, modeLabel) {
+      const len = String(directUrl || '').length;
+      const limit = SHORTEN_WORLD_CONFIG.maxSafeUrlLength;
+      const pct = Math.min(100, Math.round((len / limit) * 100));
+      const isOver = len > limit;
 
-      diagnosticState.lastGeneratedUrl = directUrl;
+      diagnosticState.lastGeneratedUrl = activeDisplayUrl || directUrl;
       diagnosticState.lastUrlLength = len;
-      diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-
-      const endpointEl = document.getElementById('diag-shortenworld-endpoint');
-      if (endpointEl) {
-        endpointEl.textContent = `POST ${SHORTEN_WORLD_CONFIG.apiUrl}`;
-      }
+      diagnosticState.lastLinkMode = modeLabel || 'Enlace directo (#v=...)';
 
       const swBadge = document.getElementById('diag-shortenworld-badge');
-      if (swBadge) {
-        if (len > maxLen) {
-          swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
-          swBadge.textContent = 'Fallback a #v=... (>2048)';
-        } else if (hasKey) {
-          swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
-          swBadge.textContent = diagnosticState.shortenWorldStatus || 'Clave configurada';
-        } else {
-          swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700';
-          swBadge.textContent = 'Sin clave (Fallback #v=...)';
-        }
-      }
-
       const swDetail = document.getElementById('diag-shortenworld-detail');
-      if (swDetail) {
-        swDetail.textContent = diagnosticState.shortenWorldDetail;
+      const swEndpoint = document.getElementById('diag-shortenworld-endpoint');
+
+      if (swBadge) {
+        swBadge.textContent = diagnosticState.shortenWorldStatus;
+        swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold ' + (
+          diagnosticState.shortenWorldStatus.includes('Activo') || diagnosticState.shortenWorldStatus.includes('Listo')
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-amber-100 text-amber-800'
+        );
+      }
+      if (swDetail) swDetail.textContent = diagnosticState.shortenWorldDetail;
+      if (swEndpoint) {
+        const maskedKey = SHORTEN_WORLD_CONFIG.apiKey
+          ? `${SHORTEN_WORLD_CONFIG.apiKey.slice(0, 6)}...${SHORTEN_WORLD_CONFIG.apiKey.slice(-4)}`
+          : 'sin clave';
+        swEndpoint.textContent = `POST ${SHORTEN_WORLD_CONFIG.apiUrl} • Key: ${maskedKey}`;
       }
 
       const lenBadge = document.getElementById('diag-length-badge');
+      const lenDetail = document.getElementById('diag-length-detail');
       const lenLabel = document.getElementById('diag-url-length-label');
       const lenBar = document.getElementById('diag-url-length-bar');
-      const lenDetail = document.getElementById('diag-length-detail');
 
-      if (lenLabel) {
-        lenLabel.textContent = `${len} / ${maxLen} caracteres`;
-      }
-      if (lenBar) {
-        lenBar.style.width = `${pct}%`;
-        lenBar.className = len > maxLen
-          ? 'h-full bg-rose-500 transition-all duration-300'
-          : len > maxLen * 0.8
-            ? 'h-full bg-amber-500 transition-all duration-300'
-            : 'h-full bg-emerald-500 transition-all duration-300';
-      }
       if (lenBadge) {
-        if (len > maxLen) {
-          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800';
-          lenBadge.textContent = 'Excede 2048 chars';
-        } else {
-          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
-          lenBadge.textContent = 'Dentro del límite';
-        }
+        lenBadge.textContent = isOver ? 'Supera 2048 chars' : 'Dentro del límite';
+        lenBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+          isOver ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+        }`;
       }
       if (lenDetail) {
-        lenDetail.textContent = len > maxLen
-          ? `El enlace directo supera ${maxLen} caracteres; se usará #v=... y se recomienda reducir fotos o cantidad de productos.`
-          : `Imágenes comprimidas a máx. ${IMAGE_COMPRESSION_CONFIG.maxDimension}px y calidad JPEG ~${IMAGE_COMPRESSION_CONFIG.jpegQuality}. Enlace listo para Shorten World o #v=...`;
+        lenDetail.textContent = isOver
+          ? `La URL directa mide ${len} caracteres (> ${limit}). Se usará enlace directo (#v=...) y conviene reducir fotos o productos.`
+          : 'Imágenes comprimidas a máx. 480px y JPEG ~0.62. Si Shorten World no responde o falla, se usa #v=... automáticamente.';
+      }
+      if (lenLabel) lenLabel.textContent = `${len} / ${limit} caracteres`;
+      if (lenBar) {
+        lenBar.style.width = `${pct}%`;
+        lenBar.className = `h-full transition-all duration-300 ${
+          isOver ? 'bg-amber-500' : pct > 75 ? 'bg-sky-500' : 'bg-emerald-500'
+        }`;
       }
 
       const previewInput = document.getElementById('diag-live-link-preview');
       const modeTag = document.getElementById('diag-link-mode-tag');
-      if (previewInput) previewInput.value = directUrl;
+      if (previewInput) previewInput.value = diagnosticState.lastGeneratedUrl;
       if (modeTag) modeTag.textContent = diagnosticState.lastLinkMode;
     }
 
-    // Ejecuta una prueba real contra Shorten World REST API v1 y actualiza el panel de diagnóstico
-    async function runShortenWorldDiagnostic(showFeedbackToast = false) {
-      const directUrl = buildDirectCatalogShareUrl();
-      refreshLinkPreviewOnly();
+    // Refresca la vista previa de enlace sin lanzar llamadas de red innecesarias
+    function refreshLinkPreviewOnly() {
+      const directUrl = buildDirectShareableCatalogUrl();
+      updateDiagnosticsUI(directUrl, directUrl, 'Enlace directo (#v=...)');
+    }
 
-      const swBadge = document.getElementById('diag-shortenworld-badge');
-      if (swBadge) {
-        swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800';
-        swBadge.textContent = 'Consultando API...';
-      }
+    // Ejecuta una prueba explícita contra Shorten World REST API v1 y actualiza el diagnóstico
+    async function runShortenWorldDiagnostic(showFeedbackToast = true) {
+      const directUrl = buildDirectShareableCatalogUrl();
+      diagnosticState.shortenWorldStatus = 'Consultando...';
+      diagnosticState.shortenWorldDetail = 'Enviando POST a https://api.shortenworld.com/v1/entity/link/create...';
+      updateDiagnosticsUI(directUrl, directUrl, 'Consultando Shorten World...');
 
       const result = await shortenUrlWithShortenWorld(directUrl);
-      diagnosticState.shortenWorldDetail = result.reason;
-
-      const previewInput = document.getElementById('diag-live-link-preview');
-      const modeTag = document.getElementById('diag-link-mode-tag');
-
       if (result.ok && result.shortUrl) {
-        diagnosticState.shortenWorldStatus = 'Shorten World OK';
-        diagnosticState.lastGeneratedUrl = result.shortUrl;
-        diagnosticState.lastLinkMode = 'Enlace corto (Shorten World)';
-        if (previewInput) previewInput.value = result.shortUrl;
-        if (modeTag) modeTag.textContent = 'Enlace corto (Shorten World)';
-        if (swBadge) {
-          swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
-          swBadge.textContent = 'Shorten World OK';
-        }
+        diagnosticState.shortenWorldStatus = 'Activo (v1)';
+        diagnosticState.shortenWorldDetail = result.reason;
+        updateDiagnosticsUI(directUrl, result.shortUrl, 'Enlace corto Shorten World');
         if (showFeedbackToast) showToast('Shorten World respondió con enlace corto');
-      } else {
-        diagnosticState.shortenWorldStatus = 'Fallback #v=...';
-        diagnosticState.lastGeneratedUrl = directUrl;
-        diagnosticState.lastLinkMode = 'Fallback enlace directo (#v=...)';
-        if (previewInput) previewInput.value = directUrl;
-        if (modeTag) modeTag.textContent = 'Fallback enlace directo (#v=...)';
-        if (swBadge) {
-          swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
-          swBadge.textContent = 'Fallback #v=...';
-        }
-        if (showFeedbackToast) showToast('Usando fallback limpio al enlace directo (#v=...)');
+        return result.shortUrl;
       }
 
-      refreshIcons();
+      diagnosticState.shortenWorldStatus = 'Fallback #v=...';
+      diagnosticState.shortenWorldDetail = result.reason;
+      updateDiagnosticsUI(directUrl, directUrl, 'Fallback enlace directo (#v=...)');
+      if (showFeedbackToast) showToast('Fallback activo: usando enlace directo (#v=...)');
+      return directUrl;
     }
 
-    // Copia el enlace mostrado actualmente en la vista previa del diagnóstico
+    // Copia la URL del vista previa en vivo al portapapeles
     function copyLivePreviewLink() {
       const previewInput = document.getElementById('diag-live-link-preview');
-      const val = (previewInput && previewInput.value) || diagnosticState.lastGeneratedUrl || buildDirectCatalogShareUrl();
-      copyToClipboard(val, 'Enlace copiado al portapapeles');
+      const val = (previewInput && previewInput.value) || buildDirectShareableCatalogUrl();
+      copyTextToClipboard(val);
+      showToast('¡Enlace copiado al portapapeles!');
     }
 
-    // Genera el enlace compartible intentando Shorten World con fallback a #v=... y lo copia
+    // Genera el enlace compartible intentando Shorten World con fallback limpio a #v=... y lo copia
     async function copyShareableCatalogLink() {
       if (isViewingSharedLink) return;
-      const directUrl = buildDirectCatalogShareUrl();
-      refreshLinkPreviewOnly();
-
-      const res = await shortenUrlWithShortenWorld(directUrl);
-      const finalUrl = res.ok && res.shortUrl ? res.shortUrl : directUrl;
-
-      diagnosticState.lastGeneratedUrl = finalUrl;
-      diagnosticState.shortenWorldDetail = res.reason;
-      diagnosticState.shortenWorldStatus = res.ok ? 'Shorten World OK' : 'Fallback #v=...';
-      diagnosticState.lastLinkMode = res.ok ? 'Enlace corto (Shorten World)' : 'Fallback enlace directo (#v=...)';
-
-      const previewInput = document.getElementById('diag-live-link-preview');
-      const modeTag = document.getElementById('diag-link-mode-tag');
-      if (previewInput) previewInput.value = finalUrl;
-      if (modeTag) modeTag.textContent = diagnosticState.lastLinkMode;
-
-      const swBadge = document.getElementById('diag-shortenworld-badge');
-      if (swBadge) {
-        swBadge.className = res.ok
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
-        swBadge.textContent = diagnosticState.shortenWorldStatus;
+      if (!currentUser) {
+        requireAuth(() => copyShareableCatalogLink());
+        return;
       }
+      const directUrl = buildDirectShareableCatalogUrl();
+      const result = await shortenUrlWithShortenWorld(directUrl);
 
-      copyToClipboard(
-        finalUrl,
-        res.ok
-          ? 'Enlace corto de Shorten World copiado al portapapeles'
-          : 'Enlace directo (#v=...) copiado al portapapeles'
-      );
+      let finalUrl = directUrl;
+      if (result.ok && result.shortUrl) {
+        finalUrl = result.shortUrl;
+        diagnosticState.shortenWorldStatus = 'Activo (v1)';
+        diagnosticState.shortenWorldDetail = result.reason;
+        updateDiagnosticsUI(directUrl, finalUrl, 'Enlace corto Shorten World');
+        copyTextToClipboard(finalUrl);
+        showToast('¡Enlace corto de Shorten World copiado al portapapeles!');
+      } else {
+        diagnosticState.shortenWorldStatus = 'Fallback #v=...';
+        diagnosticState.shortenWorldDetail = result.reason;
+        updateDiagnosticsUI(directUrl, finalUrl, 'Fallback enlace directo (#v=...)');
+        copyTextToClipboard(finalUrl);
+        showToast('¡Enlace directo del catálogo copiado al portapapeles!');
+      }
     }
 
-    // Copia un mensaje promocional listo para compartir por WhatsApp (Plan Pro+)
-    async function copyWhatsAppPromoMessage() {
+    // Copia un mensaje promocional con el enlace directo del catálogo para WhatsApp (Plan Pro+)
+    function copyWhatsAppPromoMessage() {
       if (isViewingSharedLink) return;
       if (!currentUser) {
         requireAuth(() => copyWhatsAppPromoMessage());
         return;
       }
       if (!checkPlanPermission('whatsappPromo')) return;
-      const directUrl = buildDirectCatalogShareUrl();
-      const res = await shortenUrlWithShortenWorld(directUrl);
-      const shareUrl = res.ok && res.shortUrl ? res.shortUrl : directUrl;
+      const url = buildDirectShareableCatalogUrl();
       const storeName = appState.company?.name || 'nuestro catálogo';
-      const promoText = `¡Hola! Visita el catálogo digital de *${storeName}* y haz tu pedido directo aquí:\n${shareUrl}`;
-      copyToClipboard(promoText, 'Mensaje promocional de WhatsApp copiado');
+      const promoText = `¡Hola! Visita el catálogo digital de *${storeName}*, mira nuestros productos y haz tu pedido directo por WhatsApp aquí:\n${url}`;
+      copyTextToClipboard(promoText);
+      showToast('Mensaje promocional de WhatsApp copiado');
     }
 
-    // Exporta el estado del catálogo a un archivo JSON descargable (Plan Empresas)
+    // Exporta el catálogo completo en archivo JSON (Plan Empresas)
     function exportCatalogJSON() {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -5044,7 +5036,8 @@
       }
       if (!checkPlanPermission('backupJSON')) return;
       try {
-        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const jsonStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         const slug = (appState.company?.name || 'catalogo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -5056,11 +5049,11 @@
         URL.revokeObjectURL(url);
         showToast('Respaldo JSON descargado');
       } catch (e) {
-        showToast('No se pudo exportar el archivo JSON');
+        showToast('No se pudo exportar el JSON');
       }
     }
 
-    // Importa un catálogo desde un archivo JSON (Plan Empresas)
+    // Importa un respaldo JSON y restaura el catálogo (Plan Empresas)
     function importCatalogJSON(event) {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -5077,42 +5070,44 @@
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error('Formato inválido');
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
+            showToast('El archivo JSON no tiene una estructura válida de catálogo');
+            return;
+          }
           appState = normalizeLoadedState(parsed);
-          activeCategoryId = 'all';
           saveState();
           renderAll();
-          closeDrawer();
-          showToast('Catálogo cargado desde JSON');
+          showToast('Catálogo restaurado desde archivo JSON');
         } catch (err) {
-          showToast('El archivo JSON no es válido');
+          showToast('Error al leer el archivo JSON');
         }
       };
       reader.readAsText(file);
       event.target.value = '';
     }
 
-    // Carga una plantilla rápida de productos de ejemplo
-    function loadSampleTemplate() {
-      if (!currentUser || isViewingSharedLink) return;
-      const sample = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      appState.categories = sample.categories;
-      appState.products = sample.products.map(p => ({
-        ...p,
-        price: formatPriceForCurrency(p.priceCOP, appState.currencyCode, appState.settings)
-      }));
-      activeCategoryId = 'all';
-      saveState();
-      renderAll();
-      showToast('Plantilla de ejemplo cargada');
+    // Copia texto al portapapeles de forma compatible con iFrame y navegadores modernos
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
     }
 
-    // Vacía secciones y productos para empezar desde cero
+    // Vacía productos y deja una sola sección limpia
     function confirmEmptyCatalog() {
       if (!currentUser || isViewingSharedLink) return;
+      closeDrawer();
       openConfirmModal(
         '¿Vaciar catálogo por completo?',
-        'Se eliminarán los productos y secciones actuales para empezar limpio.',
+        'Se eliminarán todos los productos actuales y quedará 1 sección vacía para empezar desde cero.',
         () => {
           const brandCol = appState.brandColor || '#e11d48';
           appState.categories = [{ id: 'cat-general', name: 'General', color: brandCol, textColor: '#ffffff' }];
@@ -5122,75 +5117,44 @@
           saveCart();
           saveState();
           renderAll();
-          closeDrawer();
-          showToast('Catálogo vaciado; ya puedes agregar tus productos');
+          showToast('Catálogo vaciado y listo para agregar tus productos');
         }
       );
     }
 
-    // Restaura el catálogo de demostración
+    // Restaura los datos iniciales de ejemplo
     function confirmResetCatalog() {
       if (!currentUser || isViewingSharedLink) return;
+      closeDrawer();
       openConfirmModal(
         '¿Restaurar catálogo de ejemplo?',
-        'Se cargarán los productos y secciones de demostración.',
+        'Se recuperarán los productos y secciones iniciales de demostración.',
         () => {
-          const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          fresh.products = fresh.products.map(p => ({
+          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          appState.products = appState.products.map(p => ({
             ...p,
-            price: formatPriceForCurrency(p.priceCOP, fresh.currencyCode, fresh.settings)
+            price: formatPriceForCurrency(p.priceCOP, appState.currencyCode, appState.settings)
           }));
-          appState = fresh;
-          cartItems = [];
           activeCategoryId = 'all';
-          saveCart();
           saveState();
-          applyBrandTheme();
           renderAll();
-          closeDrawer();
           showToast('Catálogo de ejemplo restaurado');
         }
       );
     }
 
-    // Copia texto al portapapeles de forma compatible con iframes
-    function copyToClipboard(text, successMsg) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    // Respaldo de copia usando textarea temporal y execCommand('copy')
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (e) {
-        showToast('Copia el enlace manualmente desde la vista previa');
-      }
-      document.body.removeChild(ta);
-    }
-
-    // Muestra una notificación flotante temporal
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast-notification');
-      const txt = document.getElementById('toast-message');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove('hidden');
-      refreshIcons();
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    // Carga la plantilla de ejemplo
+    function loadSampleTemplate() {
+      if (!currentUser || isViewingSharedLink) return;
+      appState.categories = JSON.parse(JSON.stringify(DEFAULT_DATA.categories));
+      appState.products = JSON.parse(JSON.stringify(DEFAULT_DATA.products)).map(p => ({
+        ...p,
+        price: formatPriceForCurrency(p.priceCOP, appState.currencyCode, appState.settings)
+      }));
+      activeCategoryId = 'all';
+      saveState();
+      renderAll();
+      showToast('Plantilla de ejemplo cargada');
     }
 
     // Abre el modal de confirmación personalizado
@@ -5200,7 +5164,7 @@
       const btn = document.getElementById('confirm-accept-btn');
       btn.onclick = () => {
         closeConfirmModal();
-        if (typeof onAccept === 'function') onAccept();
+        onAccept();
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
@@ -5208,6 +5172,20 @@
     // Cierra el modal de confirmación
     function closeConfirmModal() {
       document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // Muestra una notificación temporal en pantalla
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      const span = document.getElementById('toast-message');
+      if (!toast || !span) return;
+      span.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
     }
 
     // Escapa caracteres HTML para evitar inyección en plantillas
@@ -5220,41 +5198,44 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Renderiza todos los módulos de la interfaz
+    // Renderiza todos los componentes visibles de la aplicación
     function renderAll() {
-      updateAuthUI();
-      applyBrandTheme();
-      renderCompanyAndHero();
-      renderCategories();
-      renderProducts();
-      renderCart();
-      updateEditModeUI();
-      syncCurrencySelectorUI();
-      refreshLinkPreviewOnly();
-      refreshIcons();
-    }
-
-    // Reacciona a cambios en el hash de la URL (#v=...)
-    window.addEventListener('hashchange', () => {
-      appState = loadState();
+      isViewingSharedLink = hasSharedHashInUrl();
       if (isViewingSharedLink) {
         currentUser = null;
         isEditMode = false;
       }
-      activeCategoryId = 'all';
+      applyBrandTheme();
+      renderCompanyAndHero();
+      updateAuthUI();
+      updateEditModeUI();
+      renderDrawerNav();
+      syncCurrencySelectorUI();
+      renderCategories();
+      renderProducts();
+      renderCart();
+      updateCartBadge();
+      refreshLinkPreviewOnly();
+      refreshIcons();
+    }
+
+    // Reacciona si cambia el hash de la URL en el navegador
+    window.addEventListener('hashchange', () => {
+      appState = loadState();
       renderAll();
     });
 
-    // Escucha pegado de imágenes con Ctrl+V
-    document.addEventListener('paste', handleGlobalPasteImage);
-
     // Inicialización al cargar la página
-    initShortenWorldKey();
-    renderAll();
-    initDraggableCartBall();
-    if (!isViewingSharedLink) {
-      runShortenWorldDiagnostic(false);
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      initShortenWorldKey();
+      document.addEventListener('paste', handleGlobalPasteImage);
+      initDraggableCartBall();
+      renderAll();
+
+      if (!isViewingSharedLink && !currentUser) {
+        openAuthModal('register', true, 'acceso');
+      }
+    });
   </script>
 </body>
 </html>
