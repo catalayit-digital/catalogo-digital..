@@ -55,7 +55,7 @@
       display: block;
       position: relative;
       z-index: 2;
-      -webkit-box-reflect: below 2px linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.3));
+      -webkit-box-reflect: below 2px linear-gradient(to bottom, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.28));
     }
 
     .hero-mirror-backdrop {
@@ -63,7 +63,7 @@
       inset: 0;
       z-index: 1;
       transform: scaleX(-1);
-      opacity: 0.25;
+      opacity: 0.24;
       filter: blur(8px) saturate(1.2);
       pointer-events: none;
       background-position: center;
@@ -136,7 +136,7 @@
           id="header-edit-hero-btn"
           type="button"
           onclick="openCompanyModal()"
-          class="edit-only hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+          class="edit-only hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
         >
           <i data-lucide="image" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Editar Portada</span>
@@ -177,7 +177,7 @@
       </div>
     </div>
 
-    <div id="edit-mode-banner" class="hidden bg-blue-600 text-white text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-2">
+    <div id="edit-mode-banner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold py-1.5 px-4 text-center flex items-center justify-center gap-2">
       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
       <span id="edit-mode-banner-text">Modo Edición Activo — Personaliza tu tienda y agrega productos.</span>
     </div>
@@ -3141,7 +3141,6 @@
         overlay.classList.remove('hidden');
       }
       if (defaultContent) defaultContent.classList.remove('hidden');
-      showToast('No se pudo cargar ese enlace blob de WhatsApp; sube o pega la imagen directa aquí');
     }
 
     // Renderiza portada, insignias de promoción/mayorista, enlaces sociales y datos de empresa
@@ -3248,10 +3247,6 @@
       const heroOverlay = document.getElementById('hero-overlay');
       const heroDefaultContent = document.getElementById('hero-default-content');
 
-      if (heroImg) {
-        if (heroSrc) {
-          heroImg.src = heroSrc;
-          heroImg.classList.remove('hidden');
           // Ocultar por completo los textos, píldoras y botones superpuestos encima de la foto y activar efecto espejo
           if (heroOverlay) heroOverlay.classList.add('hidden');
           if (heroDefaultContent) heroDefaultContent.classList.add('hidden');
@@ -3828,30 +3823,28 @@
       e.preventDefault();
       if (!currentUser || isViewingSharedLink) return;
 
-      const s = getCatalogSettings();
       const waNum = (document.getElementById('cfg-whatsapp-number').value || '').trim();
       const newCurrency = document.getElementById('cfg-main-currency').value || 'COP';
 
+      appState.company = {
+        ...appState.company,
+        whatsapp: waNum
+      };
+
       appState.settings = {
-        ...s,
         imageRatio: document.getElementById('cfg-image-ratio').value || 'square',
         imageFit: document.getElementById('cfg-image-fit').value || 'cover',
-        showCart: Boolean(document.getElementById('cfg-show-cart').checked),
-        showWhatsappFloat: Boolean(document.getElementById('cfg-show-whatsapp-float').checked),
+        showCart: document.getElementById('cfg-show-cart').checked,
+        showWhatsappFloat: document.getElementById('cfg-show-whatsapp-float').checked,
         instagramUrl: (document.getElementById('cfg-instagram-url').value || '').trim(),
         facebookUrl: (document.getElementById('cfg-facebook-url').value || '').trim(),
         externalUrl: (document.getElementById('cfg-external-url').value || '').trim(),
         wholesaleEnabled: document.getElementById('cfg-wholesale-enabled').value === 'yes',
         wholesaleDiscount: Math.max(0, Math.min(90, Number(document.getElementById('cfg-wholesale-discount').value) || 0)),
-        wholesaleMinQty: Math.max(2, Math.min(500, Number(document.getElementById('cfg-wholesale-min-qty').value) || 4)),
+        wholesaleMinQty: Math.max(2, Number(document.getElementById('cfg-wholesale-min-qty').value) || 4),
         generalDiscount: Math.max(0, Math.min(90, Number(document.getElementById('cfg-general-discount').value) || 0)),
         priceFormat: document.getElementById('cfg-price-format').value || 'symbol-code',
         orderTaxRate: Math.max(0, Math.min(50, Number(document.getElementById('cfg-order-tax').value) || 0))
-      };
-
-      appState.company = {
-        ...appState.company,
-        whatsapp: waNum || appState.company.whatsapp
       };
 
       appState.currencyCode = newCurrency;
@@ -3862,130 +3855,108 @@
         return {
           ...p,
           priceCOP: baseCOP,
-          price: formatPriceForCurrency(baseCOP, newCurrency, appState.settings)
+          price: formatPriceForCurrency(baseCOP, appState.currencyCode, appState.settings)
         };
       });
 
       saveState();
       closeCatalogSettingsModal();
       renderAll();
-      showToast('Configuración del catálogo guardada');
+      showToast('Configuración guardada');
     }
 
-    // Abre el modal de datos de la empresa y portada
-    function openCompanyModal() {
-      if (isViewingSharedLink) return;
-      if (!currentUser) {
-        requireAuth(() => openCompanyModal());
-        return;
+    // Renderiza los accesos rápidos dentro del menú lateral
+    function renderDrawerNav() {
+      const container = document.getElementById('drawer-nav-links');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const items = [
+        { label: 'Inicio / Portada', icon: 'home', action: () => { closeDrawer(); document.getElementById('inicio').scrollIntoView({ behavior: 'smooth' }); } },
+        { label: 'Todos los Productos', icon: 'grid', action: () => { activeCategoryId = 'all'; renderCategories(); renderProducts(); closeDrawer(); document.getElementById('catalogo-productos').scrollIntoView({ behavior: 'smooth' }); } },
+        { label: 'Datos de la Empresa', icon: 'building-2', action: () => { closeDrawer(); toggleCompanySection(true); } }
+      ];
+
+      if (currentUser && !isViewingSharedLink) {
+        items.push({
+          label: `Plan actual: ${getUserPlan().name} (Cambiar)`,
+          icon: 'crown',
+          action: () => { closeDrawer(); openPlanUpgradeModal(getUserPlan().id === 'free' ? 'pro' : getUserPlan().id); }
+        });
       }
-      const c = appState.company || DEFAULT_DATA.company;
-      document.getElementById('input-company-name').value = c.name || '';
-      document.getElementById('input-hero-title').value = c.heroTitle || '';
-      document.getElementById('input-hero-subtitle').value = c.heroSubtitle || '';
-      document.getElementById('input-company-desc').value = c.description || '';
-      document.getElementById('input-company-whatsapp').value = c.whatsapp || '';
-      document.getElementById('input-company-location').value = c.location || '';
-      document.getElementById('input-company-hours').value = c.hours || '';
-      document.getElementById('input-hero-image').value = c.heroImage || '';
-      const previewEl = document.getElementById('hero-preview-img');
-      if (previewEl) {
-        previewEl.src = (c.heroImage || '').trim() || 'https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada';
-      }
-      document.getElementById('company-modal').classList.remove('hidden');
-      refreshIcons();
-    }
 
-    // Cierra el modal de datos de empresa
-    function closeCompanyModal() {
-      document.getElementById('company-modal').classList.add('hidden');
-    }
-
-    // Guarda los cambios de empresa y portada
-    function saveCompanyData(e) {
-      e.preventDefault();
-      if (!currentUser || isViewingSharedLink) return;
-      const companyName = (document.getElementById('input-company-name').value || '').trim() || 'Mi Tienda';
-      const heroTitle = (document.getElementById('input-hero-title').value || '').trim() || companyName;
-      const heroSubtitle = (document.getElementById('input-hero-subtitle').value || '').trim();
-      const description = (document.getElementById('input-company-desc').value || '').trim();
-      const whatsapp = (document.getElementById('input-company-whatsapp').value || '').trim();
-      const location = (document.getElementById('input-company-location').value || '').trim();
-      const hours = (document.getElementById('input-company-hours').value || '').trim();
-      const heroImage = (document.getElementById('input-hero-image').value || '').trim();
-
-      appState.company = {
-        ...appState.company,
-        name: companyName,
-        heroTitle,
-        heroSubtitle,
-        description,
-        whatsapp,
-        location,
-        hours,
-        heroImage
-      };
-      saveState();
-      closeCompanyModal();
-      renderAll();
-      showToast('Datos de empresa y portada actualizados');
-    }
-
-    // Alterna entre modo edición y vista previa de cliente
-    function toggleEditMode() {
-      if (!currentUser || isViewingSharedLink) return;
-      isEditMode = !isEditMode;
-      renderAll();
-      showToast(isEditMode ? 'Modo Edición activado' : 'Vista previa de cliente activada');
-    }
-
-    // Sincroniza los elementos visibles según el estado de edición
-    function updateEditModeUI() {
-      const active = Boolean(currentUser && isEditMode && !isViewingSharedLink);
-      document.querySelectorAll('.edit-only').forEach(el => {
-        el.classList.toggle('hidden', !active);
+      appState.categories.forEach(cat => {
+        items.push({
+          label: cat.name,
+          icon: 'tag',
+          action: () => {
+            activeCategoryId = cat.id;
+            renderCategories();
+            renderProducts();
+            closeDrawer();
+            document.getElementById('catalogo-productos').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
       });
-      const banner = document.getElementById('edit-mode-banner');
-      if (banner) banner.classList.toggle('hidden', !active);
 
-      const quickText = document.getElementById('quick-edit-text');
-      const quickBtn = document.getElementById('quick-edit-toggle');
-      if (quickText) quickText.textContent = active ? 'Viendo edición' : 'Editar';
-      if (quickBtn && currentUser) {
-        quickBtn.className = active
-          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-blue-600 text-white shadow-xs'
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-3 text-left transition-all';
+        btn.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4 text-slate-400 shrink-0"></i><span class="truncate">${escapeHtml(item.label)}</span>`;
+        btn.onclick = item.action;
+        container.appendChild(btn);
+      });
+    }
+
+    // Actualiza indicadores visuales del modo edición
+    function updateEditModeUI() {
+      if (!currentUser || isViewingSharedLink) isEditMode = false;
+
+      const editOnlyEls = document.querySelectorAll('.edit-only');
+      editOnlyEls.forEach(el => {
+        el.classList.toggle('hidden', !isEditMode || isViewingSharedLink);
+      });
+
+      const banner = document.getElementById('edit-mode-banner');
+      if (banner) banner.classList.toggle('hidden', !isEditMode || isViewingSharedLink);
+
+      const quickEditText = document.getElementById('quick-edit-text');
+      const quickEditToggle = document.getElementById('quick-edit-toggle');
+      if (quickEditText && quickEditToggle) {
+        quickEditText.textContent = isEditMode ? 'Editando' : 'Editar';
+        quickEditToggle.className = isEditMode
+          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 border border-amber-300 bg-amber-50 text-amber-800'
           : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700';
+        if (!currentUser || isViewingSharedLink) quickEditToggle.classList.add('hidden');
       }
 
       const sw = document.getElementById('drawer-edit-switch');
       const knob = document.getElementById('drawer-edit-knob');
       if (sw && knob) {
-        sw.classList.toggle('bg-blue-600', active);
-        sw.classList.toggle('bg-slate-700', !active);
-        knob.classList.toggle('translate-x-5', active);
+        sw.className = isEditMode
+          ? 'w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center'
+          : 'w-12 h-7 rounded-full bg-slate-700 p-1 transition-colors flex items-center';
+        knob.style.transform = isEditMode ? 'translateX(20px)' : 'translateX(0px)';
       }
     }
 
-    // Renderiza los enlaces de navegación rápida dentro del menú lateral
-    function renderDrawerNav() {
-      const nav = document.getElementById('drawer-nav-links');
-      if (!nav) return;
-      nav.innerHTML = '';
+    // Alterna entre modo edición y vista previa de cliente
+    function toggleEditMode() {
+      if (isViewingSharedLink) return;
+      if (!currentUser) {
+        requireAuth(() => toggleEditMode());
+        return;
+      }
+      isEditMode = !isEditMode;
+      renderAll();
+      showToast(isEditMode ? 'Modo edición activado' : 'Vista previa de cliente activada');
+    }
 
-      const links = [
-        { label: 'Portada / Inicio', href: '#inicio', icon: 'home', action: () => closeDrawer() },
-        { label: 'Información de la tienda', href: '#datos-empresa', icon: 'building-2', action: () => { closeDrawer(); toggleCompanySection(true); } },
-        { label: 'Secciones del catálogo', href: '#catalogo-productos', icon: 'grid', action: () => closeDrawer() }
-      ];
-
-      links.forEach(item => {
-        const a = document.createElement('a');
-        a.href = item.href;
-        a.onclick = item.action;
-        a.className = 'w-full px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-800 text-sm font-medium flex items-center gap-3 transition-all';
-        a.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4 text-slate-500 shrink-0"></i><span>${escapeHtml(item.label)}</span>`;
-        nav.appendChild(a);
-      });
+    // Actualiza la consulta de búsqueda
+    function handleSearch(val) {
+      searchQuery = val || '';
+      renderProducts();
     }
 
     // Abre el menú lateral de opciones
@@ -3993,7 +3964,6 @@
       updateAuthUI();
       updateEditModeUI();
       renderDrawerNav();
-      syncCurrencySelectorUI();
       document.getElementById('drawer-backdrop').classList.remove('hidden');
       document.getElementById('side-drawer').classList.remove('hidden');
       refreshIcons();
@@ -4003,6 +3973,58 @@
     function closeDrawer() {
       document.getElementById('drawer-backdrop').classList.add('hidden');
       document.getElementById('side-drawer').classList.add('hidden');
+    }
+
+    // Abre el modal de edición de empresa y portada
+    function openCompanyModal() {
+      if (isViewingSharedLink) return;
+      if (!currentUser) {
+        requireAuth(() => openCompanyModal());
+        return;
+      }
+      const c = appState.company || DEFAULT_DATA.company;
+      document.getElementById('input-hero-image').value = c.heroImage || '';
+      document.getElementById('hero-preview-img').src = c.heroImage || 'https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada';
+      document.getElementById('input-company-name').value = c.name || '';
+      document.getElementById('input-hero-title').value = c.heroTitle || '';
+      document.getElementById('input-hero-subtitle').value = c.heroSubtitle || '';
+      document.getElementById('input-company-desc').value = c.description || '';
+      document.getElementById('input-company-whatsapp').value = c.whatsapp || '';
+      document.getElementById('input-company-location').value = c.location || '';
+      document.getElementById('input-company-hours').value = c.hours || '';
+      document.getElementById('company-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    // Cierra el modal de empresa
+    function closeCompanyModal() {
+      document.getElementById('company-modal').classList.add('hidden');
+    }
+
+    // Guarda los cambios de empresa y portada
+    function saveCompanyData(e) {
+      e.preventDefault();
+      if (!currentUser || isViewingSharedLink) return;
+
+      const rawHeroImg = (document.getElementById('input-hero-image').value || '').trim();
+      if (rawHeroImg && !checkPlanPermission('heroImage')) {
+        return;
+      }
+
+      appState.company = {
+        heroImage: rawHeroImg,
+        name: document.getElementById('input-company-name').value.trim(),
+        heroTitle: document.getElementById('input-hero-title').value.trim(),
+        heroSubtitle: document.getElementById('input-hero-subtitle').value.trim(),
+        description: document.getElementById('input-company-desc').value.trim(),
+        whatsapp: document.getElementById('input-company-whatsapp').value.trim(),
+        location: document.getElementById('input-company-location').value.trim(),
+        hours: document.getElementById('input-company-hours').value.trim()
+      };
+      saveState();
+      closeCompanyModal();
+      renderAll();
+      showToast('Datos de empresa y portada actualizados');
     }
 
     // Abre modal para crear o editar sección
@@ -4650,69 +4672,49 @@
     }
 
     // Copia texto al portapapeles de forma compatible con iframes y navegadores
-    async function copyTextToClipboard(text) {
-      const value = String(text || '');
-      if (!value) return false;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          await navigator.clipboard.writeText(value);
-          return true;
-        }
-      } catch (err) {}
-
+    function copyTextToClipboard(text) {
       try {
         const ta = document.createElement('textarea');
-        ta.value = value;
+        ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
+        ta.setSelectionRange(0, text.length);
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        return Boolean(ok);
-      } catch (err) {
-        return false;
+        if (ok) return Promise.resolve();
+      } catch (e) {}
+
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
       }
+      return Promise.reject(new Error('Clipboard unavailable'));
     }
 
-    // Copia el enlace compartible para clientes (reemplazando por el enlace corto de Bitly cuando está disponible)
+    // Copia el enlace compartible para clientes
     async function copyShareableCatalogLink() {
       if (!currentUser || isViewingSharedLink) return;
       try {
-        const longUrl = await buildShareableCatalogUrl();
-        const finalUrl = typeof getShortCatalogLink === 'function'
-          ? await getShortCatalogLink('', longUrl)
-          : longUrl;
-        await copyTextToClipboard(finalUrl);
-        const isShortened = finalUrl !== longUrl;
-        showToast(
-          isShortened
-            ? '¡Enlace corto copiado! Listo para compartir con tus clientes'
-            : '¡Enlace de cliente copiado! Abrelo o envíalo por WhatsApp'
-        );
+        const url = await buildShareableCatalogUrl();
+        await copyTextToClipboard(url);
+        showToast('¡Enlace de cliente copiado! Abrelo o envíalo por WhatsApp');
       } catch (err) {
         showToast('No se pudo copiar el enlace');
       }
     }
 
-    // Copia un mensaje promocional listo para compartir por WhatsApp usando el enlace corto
+    // Copia un mensaje promocional listo para compartir por WhatsApp
     async function copyWhatsAppPromoMessage() {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('whatsappPromo')) return;
       try {
-        const longUrl = await buildShareableCatalogUrl();
-        const finalUrl = typeof getShortCatalogLink === 'function'
-          ? await getShortCatalogLink('', longUrl)
-          : longUrl;
+        const url = await buildShareableCatalogUrl();
         const storeName = appState.company?.name || 'Nuestra Tienda';
-        const msg = `¡Hola! Te comparto el catálogo digital de *${storeName}* (${appState.products.length} productos disponibles).\n\nExplora y haz tu pedido directo por WhatsApp aquí:\n${finalUrl}`;
+        const msg = `¡Hola! Te comparto el catálogo digital de *${storeName}* (${appState.products.length} productos disponibles).\n\nExplora y haz tu pedido directo por WhatsApp aquí:\n${url}`;
         await copyTextToClipboard(msg);
-        showToast(
-          finalUrl !== longUrl
-            ? 'Mensaje con enlace corto copiado para pegar en WhatsApp'
-            : 'Mensaje promocional copiado para pegar en WhatsApp'
-        );
+        showToast('Mensaje promocional copiado para pegar en WhatsApp');
       } catch (err) {
         showToast('No se pudo copiar el mensaje');
       }
@@ -4884,102 +4886,6 @@
       if (!isViewingSharedLink && !currentUser) {
         openAuthModal('register', true, 'acceso');
       }
-    });
-  </script>
-
-  <!-- Supabase JS SDK y bloque de inicialización + acortador Bitly -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const BITLY_CONFIG = {
-      accessToken: 'TU_TOKEN_DE_BITLY_AQUI',
-      apiUrl: 'https://api-ssl.bitly.com/v4/shorten'
-    };
-
-    let supabaseClientInstance = null;
-
-    // Inicializa y devuelve el cliente de Supabase usando SUPABASE_CONFIG
-    function initSupabaseClient() {
-      try {
-        if (supabaseClientInstance) return supabaseClientInstance;
-        const cleanUrl = (SUPABASE_CONFIG.url || '').trim();
-        const key = (SUPABASE_CONFIG.publishableKey || '').trim();
-
-        if (!cleanUrl || !cleanUrl.startsWith('https://') || cleanUrl === 'https://supabase.co' || !key) {
-          console.warn('Supabase aún no tiene URL de proyecto o clave válida configurada.');
-          return null;
-        }
-
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          supabaseClientInstance = window.supabase.createClient(cleanUrl, key);
-          return supabaseClientInstance;
-        }
-        return null;
-      } catch (err) {
-        console.error('Error al inicializar Supabase:', err);
-        return null;
-      }
-    }
-
-    // Acorta cualquier URL larga con Bitly usando el token configurado
-    async function shortenUrlWithBitly(longUrl, customToken = '') {
-      const token = (customToken || BITLY_CONFIG.accessToken || '').trim();
-      const targetUrl = String(longUrl || '').trim();
-      if (!targetUrl) {
-        throw new Error('No se proporcionó una URL para acortar.');
-      }
-      if (!/^https?:\/\//i.test(targetUrl)) {
-        throw new Error('Solo se pueden acortar URLs con protocolo http o https.');
-      }
-      if (targetUrl.length > 4096) {
-        throw new Error('La URL excede la longitud máxima soportada para acortar.');
-      }
-      if (!token || token === 'TU_TOKEN_DE_BITLY_AQUI') {
-        throw new Error('Configura tu token de Bitly en BITLY_CONFIG.accessToken.');
-      }
-
-      const response = await fetch(BITLY_CONFIG.apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          long_url: targetUrl,
-          domain: 'bit.ly'
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Error de Bitly (${response.status})`);
-      }
-
-      const data = await response.json();
-      return (data && data.link) ? data.link : targetUrl;
-    }
-
-    // Genera el enlace compartible del catálogo y lo acorta con Bitly si es posible
-    async function getShortCatalogLink(customToken = '', prebuiltLongUrl = '') {
-      const shareUrl = prebuiltLongUrl || (
-        typeof buildShareableCatalogUrl === 'function'
-          ? await buildShareableCatalogUrl()
-          : window.location.href
-      );
-
-      try {
-        return await shortenUrlWithBitly(shareUrl, "c5b17d7da1a716615bcdae416fd76937409541b7");
-      } catch (err) {
-        console.warn('No se pudo acortar con Bitly, usando enlace directo:', err.message);
-        return shareUrl;
-      }
-    }
-
-    window.initSupabaseClient = initSupabaseClient;
-    window.shortenUrlWithBitly = shortenUrlWithBitly;
-    window.getShortCatalogLink = getShortCatalogLink;
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initSupabaseClient();
     });
   </script>
 </body>
