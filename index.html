@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Digital Interactivo — Crea y Comparte tu Tienda</title>
-  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes, pedidos directos por WhatsApp y enlaces cortos." />
+  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes y pedidos directos por WhatsApp." />
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='22' fill='%23ffffff'%3EDC%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,7 +48,7 @@
 
     #inicio { width: 100%; }
 
-    /* Marco elegante de emblema/portada centrado con reflejo suave */
+    /* Marco de emblema/portada centrado con reflejo suave */
     .hero-emblem-card {
       position: relative;
       z-index: 10;
@@ -86,13 +86,13 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Oculta controles de edición cuando se visualiza un enlace compartido de cliente */
+    /* Oculta controles de edición cuando se abre el enlace compartido (#v=...) */
     body.client-shared-view .edit-only,
     body.client-shared-view .admin-only,
     body.client-shared-view #header-create-cta,
     body.client-shared-view #hero-visitor-actions,
     body.client-shared-view #onboarding-steps,
-    body.client-shared-view #link-diagnostics-section,
+    body.client-shared-view #catalog-link-section,
     body.client-shared-view #drawer-share-section,
     body.client-shared-view #drawer-admin-actions,
     body.client-shared-view #drawer-color-section,
@@ -106,21 +106,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Barra superior cuando se previsualiza enlace compartido en el mismo navegador -->
-  <div id="shared-preview-exit-bar" class="hidden bg-slate-950 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
-    <div class="flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span>Estás viendo la <strong>Vista de Cliente del Enlace Compartido</strong> (exactamente como abre en el teléfono).</span>
-    </div>
-    <button
-      type="button"
-      onclick="exitSharedLinkPreview()"
-      class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition-all"
-    >
-      Volver a mi panel de edición
-    </button>
-  </div>
-
   <!-- Encabezado Superior -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
@@ -205,7 +190,6 @@
     <section id="inicio" class="relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white min-h-[260px] sm:min-h-[340px] flex items-center justify-center">
       <div id="hero-bg-blur" class="hidden hero-mirror-backdrop"></div>
 
-      <!-- Contenedor elegante para emblema / logo / portada subida -->
       <div id="hero-image-stage" class="hidden relative z-10 w-full max-w-5xl mx-auto px-4 py-6 sm:py-9 flex flex-col items-center justify-center">
         <div id="hero-emblem-wrapper" class="hero-emblem-card overflow-hidden flex items-center justify-center">
           <img
@@ -302,15 +286,15 @@
             <span class="w-6 h-6 rounded-full bg-brand text-white font-extrabold flex items-center justify-center shrink-0">2</span>
             <div>
               <p class="font-bold text-slate-900">Agrega secciones y productos</p>
-              <p class="text-slate-500 mt-0.5">Las fotos se comprimen automáticamente para que el enlace abra rápido en cualquier teléfono.</p>
+              <p class="text-slate-500 mt-0.5">Las fotos se optimizan automáticamente para que el enlace abra en cualquier teléfono.</p>
             </div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
             <div>
-              <p class="font-bold text-slate-900">Acorta o copia el enlace</p>
-              <p class="text-slate-500 mt-0.5">Usa "Acortar enlace" o "Copiar enlace" y compártelo por WhatsApp con todos tus productos sincronizados.</p>
+              <p class="font-bold text-slate-900">Copia o abre el enlace</p>
+              <p class="text-slate-500 mt-0.5">Comparte el enlace directo (#v=...) por WhatsApp y el cliente verá tu catálogo.</p>
             </div>
           </div>
         </div>
@@ -411,7 +395,7 @@
 
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5" id="categories-bar"></div>
 
-      <!-- Panel Rápido de Creación y Publicación (con Acortar enlace + Copiar enlace como en el video) -->
+      <!-- Panel Rápido de Creación y Enlace Directo -->
       <div class="edit-only hidden mb-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-md">
         <div class="flex items-center gap-2.5">
           <div class="p-2 rounded-xl bg-white/10 shrink-0">
@@ -419,7 +403,7 @@
           </div>
           <div>
             <p class="text-xs sm:text-sm font-bold">Panel Rápido de Creación y Publicación</p>
-            <p id="panel-plan-usage-text" class="text-[11px] text-slate-300">Gestiona tus secciones, productos y enlace de catálogo</p>
+            <p id="panel-plan-usage-text" class="text-[11px] text-slate-300">Gestiona tus secciones, productos y enlace del catálogo</p>
           </div>
         </div>
 
@@ -439,23 +423,6 @@
           >
             <i data-lucide="settings" class="w-4 h-4"></i>
             <span>Configuración</span>
-          </button>
-          <button
-            type="button"
-            onclick="scrollToDiagnosticsPanel()"
-            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95"
-          >
-            <i data-lucide="activity" class="w-4 h-4"></i>
-            <span>Diagnóstico</span>
-          </button>
-          <button
-            id="panel-shorten-btn"
-            type="button"
-            onclick="shortenAndCopyCatalogLink()"
-            class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
-          >
-            <i data-lucide="external-link" class="w-4 h-4"></i>
-            <span>Acortar enlace</span>
           </button>
           <button
             type="button"
@@ -507,202 +474,48 @@
       </div>
     </section>
 
-    <!-- Apartado Visual de Vista Previa Móvil / WhatsApp y Diagnóstico de Enlaces -->
-    <section id="link-diagnostics-section" class="max-w-5xl mx-auto px-4 pb-24 scroll-mt-20">
-      <div class="bg-section-card rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+    <!-- Apartado Visual Limpio: Enlace del Catálogo (#v=...) -->
+    <section id="catalog-link-section" class="max-w-5xl mx-auto px-4 pb-24 scroll-mt-20">
+      <div class="bg-section-card rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
-              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            <div class="w-10 h-10 rounded-2xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+              <i data-lucide="link" class="w-5 h-5"></i>
             </div>
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Apartado Visual y Sincronización Móvil</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-section-main">Vista Previa en Teléfono, WhatsApp y Acortador de Enlaces</h3>
+              <h3 class="text-base sm:text-lg font-extrabold text-section-main">Enlace del Catálogo</h3>
+              <p class="text-xs text-slate-500">
+                Al abrir o enviar este enlace en cualquier navegador o teléfono se muestra directamente el catálogo de la empresa.
+              </p>
             </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onclick="previewSharedClientViewInApp()"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
-            >
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-              <span>Simular apertura en teléfono</span>
-            </button>
-            <button
-              type="button"
-              onclick="shortenAndCopyCatalogLink()"
-              class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
-            >
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              <span>Acortar enlace</span>
-            </button>
-            <button
-              type="button"
-              onclick="copyDirectCatalogLink()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
-            >
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar enlace</span>
-            </button>
           </div>
         </div>
 
-        <!-- Grid: Simulador de Teléfono + Diagnóstico Shorten World -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Columna Izquierda: Mockup Visual de cómo abre en el Teléfono -->
-          <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="w-full max-w-[310px] rounded-[2.2rem] bg-slate-900 p-3 shadow-xl border-4 border-slate-800">
-              <div class="w-20 h-1.5 rounded-full bg-slate-700 mx-auto mb-2.5"></div>
-              <div class="bg-slate-50 rounded-[1.6rem] overflow-hidden border border-slate-200 text-slate-900">
-                <!-- Barra navegador móvil -->
-                <div class="bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-1.5">
-                  <i data-lucide="lock" class="w-3 h-3 text-emerald-600 shrink-0"></i>
-                  <span id="mobile-preview-domain" class="text-[10px] font-mono text-slate-500 truncate">catalogo-digital/#v=...</span>
-                </div>
-
-                <!-- Encabezado móvil sincronizado con la empresa logueada -->
-                <div class="bg-white px-3 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div id="mobile-preview-avatar" class="w-7 h-7 rounded-xl bg-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0 overflow-hidden">
-                      N
-                    </div>
-                    <div class="min-w-0">
-                      <p id="mobile-preview-store-name" class="text-xs font-extrabold text-slate-900 truncate">Nova Store</p>
-                      <p class="text-[9px] text-slate-400 truncate">Catálogo verificado</p>
-                    </div>
-                  </div>
-                  <span id="mobile-preview-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0">
-                    4 arts.
-                  </span>
-                </div>
-
-                <!-- Portada móvil -->
-                <div id="mobile-preview-hero" class="bg-slate-900 p-3.5 flex items-center justify-center min-h-[104px]">
-                  <img id="mobile-preview-hero-img" src="" alt="Portada móvil" class="hidden w-20 h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md" />
-                  <div id="mobile-preview-hero-text" class="text-center text-white space-y-1">
-                    <p id="mobile-preview-hero-title" class="text-xs font-extrabold leading-snug line-clamp-2">Catálogo Oficial</p>
-                    <p id="mobile-preview-whatsapp" class="text-[10px] text-emerald-300 font-semibold">+58 412-5550199</p>
-                  </div>
-                </div>
-
-                <!-- Lista rápida de productos incluidos en el enlace -->
-                <div class="p-3 space-y-2">
-                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Productos incluidos en el link</p>
-                  <div id="mobile-preview-products-list" class="space-y-1.5 max-h-[155px] overflow-y-auto no-scrollbar"></div>
-                </div>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-500 text-center mt-2.5 max-w-xs">
-              Vista previa exacta del payload codificado en el enlace que recibirá tu cliente en su teléfono.
-            </p>
-          </div>
-
-          <!-- Columna Derecha: Estado de Shorten World, Compresión y Enlace en Vivo -->
-          <div class="lg:col-span-7 space-y-4">
-            <!-- Tarjeta Shorten World -->
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                  <i data-lucide="zap" class="w-4 h-4 text-indigo-600"></i>
-                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Acortador de Enlaces (Shorten World REST API v1 + Respaldo)</h4>
-                </div>
-                <span id="diag-shortenworld-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
-                  Clave configurada
-                </span>
-              </div>
-
-              <p id="diag-shortenworld-detail" class="text-xs text-slate-600 leading-relaxed">
-                Al pulsar "Acortar enlace", se envía el enlace completo con tu empresa, portada y productos a Shorten World REST API v1 (con respaldo automático a TinyURL/is.gd o enlace directo #v=...).
-              </p>
-
-              <div class="space-y-1.5 pt-1">
-                <label for="shortenworld-api-key-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Clave API de Shorten World
-                </label>
-                <div class="flex items-center gap-2">
-                  <input
-                    id="shortenworld-api-key-input"
-                    type="text"
-                    oninput="updateShortenWorldKeyFromInput(this.value)"
-                    placeholder="9bspxvarc9q4jfiowgh2ww2r3rad63yr"
-                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onclick="runShortenWorldDiagnostic(true)"
-                    class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0"
-                  >
-                    Probar API
-                  </button>
-                  <button
-                    type="button"
-                    onclick="resetDefaultShortenWorldKey()"
-                    title="Restaurar clave predeterminada"
-                    class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 shrink-0"
-                  >
-                    Restaurar
-                  </button>
-                </div>
-              </div>
-              <p id="diag-shortenworld-endpoint" class="text-[11px] font-mono text-slate-500 truncate"></p>
-            </div>
-
-            <!-- Tarjeta Longitud y Optimización para Móvil -->
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Optimización Automática para Móvil (100% Sincronizado)</h4>
-                </div>
-                <span id="diag-length-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
-                  Optimizado
-                </span>
-              </div>
-              <p id="diag-length-detail" class="text-xs text-slate-600 leading-relaxed">
-                Cada enlace incluye tu empresa logueada, portada, secciones y todos los productos. Si hay fotos pesadas, se optimizan automáticamente dentro del enlace para que nunca se pierdan al abrir en el teléfono.
-              </p>
-              <div class="space-y-1 pt-1">
-                <div class="flex items-center justify-between text-[11px] font-bold">
-                  <span class="text-slate-600">Tamaño del enlace compartible</span>
-                  <span id="diag-url-length-label" class="text-slate-900 tabular-nums">0 / 3500 caracteres</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div id="diag-url-length-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Vista previa en vivo del enlace generado -->
-            <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-                  Enlace Compartible Listo para WhatsApp
-                </span>
-                <span id="diag-link-mode-tag" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-slate-200">
-                  Enlace directo (#v=...)
-                </span>
-              </div>
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <input
-                  id="diag-live-link-preview"
-                  type="text"
-                  readonly
-                  value=""
-                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono text-emerald-300 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onclick="copyLivePreviewLink()"
-                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
-                >
-                  <i data-lucide="check-square" class="w-4 h-4"></i>
-                  <span>Copiar link</span>
-                </button>
-              </div>
-            </div>
-          </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input
+            id="direct-catalog-link-input"
+            type="text"
+            readonly
+            value=""
+            aria-label="Enlace directo del catálogo"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none"
+          />
+          <button
+            type="button"
+            onclick="copyDirectCatalogLink()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all active:scale-95"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar enlace</span>
+          </button>
+          <button
+            type="button"
+            onclick="openCatalogLinkInNewTab()"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all active:scale-95"
+          >
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Abrir enlace</span>
+          </button>
         </div>
       </div>
     </section>
@@ -993,19 +806,10 @@
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
           </div>
           <div>
-            <p class="text-xs font-extrabold text-emerald-950">Publicar y Compartir</p>
-            <p class="text-[10px] text-emerald-800">Sincronizado para teléfono y WhatsApp</p>
+            <p class="text-xs font-extrabold text-emerald-950">Compartir Catálogo</p>
+            <p class="text-[10px] text-emerald-800">Enlace directo con tus productos (#v=...)</p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onclick="shortenAndCopyCatalogLink()"
-          class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
-        >
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>Acortar enlace</span>
-        </button>
 
         <button
           type="button"
@@ -1018,11 +822,11 @@
 
         <button
           type="button"
-          onclick="closeDrawer();previewSharedClientViewInApp()"
+          onclick="openCatalogLinkInNewTab()"
           class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
         >
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span>Probar cómo abre en teléfono</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Abrir enlace en nueva pestaña</span>
         </button>
 
         <button
@@ -1538,7 +1342,7 @@
             </h2>
 
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Tu catálogo y productos quedan listos para acortar y abrir en cualquier teléfono.
+              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Al compartir tu enlace, el cliente ve directamente el catálogo de la empresa.
             </p>
           </div>
 
@@ -1655,15 +1459,15 @@
               <span class="w-9 h-9 rounded-2xl bg-brand text-white font-black text-sm flex items-center justify-center">3</span>
               <h4 class="text-base font-extrabold text-slate-900">Carga tus productos</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Sube, pega o arrastra fotos; se optimizan automáticamente para que nunca fallen en el teléfono.
+                Sube, pega o arrastra fotos; se optimizan automáticamente a máx. 480px y calidad ~0.62.
               </p>
             </div>
 
             <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80 space-y-3">
               <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">4</span>
-              <h4 class="text-base font-extrabold text-slate-900">Acorta y vende</h4>
+              <h4 class="text-base font-extrabold text-slate-900">Copia y comparte</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Usa "Acortar enlace" o "Copiar enlace" y compártelo en WhatsApp listo para recibir pedidos.
+                Copia el enlace (#v=...) y envíalo para que se abra directamente el catálogo de tu empresa.
               </p>
             </div>
           </div>
@@ -1783,7 +1587,7 @@
 
       <form id="company-form" onsubmit="saveCompanyData(event)" class="space-y-4 mt-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Logo o Imagen de Portada (Sincronizada para móvil y enlaces)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Logo o Imagen de Portada (Optimizada máx. 480px, JPEG ~0.62)</label>
           <div
             id="hero-dropzone"
             ondragover="handleDropzoneDragOver(event,'hero-dropzone')"
@@ -1795,7 +1599,7 @@
             <div class="flex-1 w-full space-y-2">
               <p class="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
                 <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-brand shrink-0"></i>
-                <span>Sube tu logo, pega con <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-800">Ctrl+V</kbd> o elige un emblema</span>
+                <span>Sube tu logo, pega con <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-800">Ctrl+V</kbd> o arrastra una imagen</span>
               </p>
               <div class="flex items-center gap-2">
                 <label class="flex-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all">
@@ -1811,14 +1615,6 @@
                 >
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   <span>Quitar</span>
-                </button>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <button type="button" onclick="applyGeneratedMonogramEmblem('classic')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold text-slate-700">
-                  Emblema Monograma
-                </button>
-                <button type="button" onclick="applyGeneratedMonogramEmblem('modern')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold text-slate-700">
-                  Sello Moderno
                 </button>
               </div>
               <input
@@ -1924,7 +1720,7 @@
       <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4 mt-4">
         <input type="hidden" id="edit-product-id" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto del Producto (Compacta para enlaces rápidos)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto del Producto (Optimizada máx. 480px, JPEG ~0.62)</label>
           <div
             id="product-dropzone"
             ondragover="handleDropzoneDragOver(event,'product-dropzone')"
@@ -2079,30 +1875,11 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN DE ACORTADORES Y COMPRESIÓN COMPACTA PARA MÓVIL
+    // CONFIGURACIÓN DE COMPRESIÓN DE IMÁGENES (MÁX. 480PX, JPEG ~0.62)
     // =========================================================================
-    const DEFAULT_SHORTEN_WORLD_API_KEY = '9bspxvarc9q4jfiowgh2ww2r3rad63yr';
-    const SHORTEN_WORLD_KEY_STORAGE = 'catalogo_shorten_world_api_key_v1';
-
-    const SHORTEN_WORLD_CONFIG = {
-      apiUrl: 'https://api.shortenworld.com/v1/entity/link/create',
-      apiKey: DEFAULT_SHORTEN_WORLD_API_KEY,
-      maxSafeUrlLength: 3500
-    };
-
     const IMAGE_COMPRESSION_CONFIG = {
-      maxDimension: 360,
-      jpegQuality: 0.56,
-      shareMaxDimension: 210,
-      shareJpegQuality: 0.44
-    };
-
-    const diagnosticState = {
-      shortenWorldStatus: 'Clave configurada',
-      shortenWorldDetail: 'Listo para acortar enlaces con Shorten World REST API v1 y respaldo automático para abrir en cualquier teléfono.',
-      lastGeneratedUrl: '',
-      lastUrlLength: 0,
-      lastLinkMode: 'Enlace directo (#v=...)'
+      maxDimension: 480,
+      jpegQuality: 0.62
     };
 
     const PLAN_CONFIGS = {
@@ -2240,7 +2017,7 @@
     const AUTH_USERS_KEY = 'catalogo_admin_users_v1';
     const AUTH_SESSION_KEY = 'catalogo_admin_session_v1';
 
-    // Detecta si la URL actual trae catálogo compartido en hash (#v=... o #cat=...) o en query (?v=...)
+    // Detecta si la URL tiene catálogo compartido en #v=... (o #cat=... / ?v=...)
     function extractSharedTokenFromLocation() {
       const hash = window.location.hash || '';
       const hashMatch = hash.match(/(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/);
@@ -2258,7 +2035,6 @@
     }
 
     let isViewingSharedLink = hasSharedHashInUrl();
-    let isSimulatedSharedPreview = false;
     let appState = loadState();
     let cartItems = loadCart();
     let currentUser = isViewingSharedLink ? null : loadSession();
@@ -2270,8 +2046,7 @@
     let selectedPlanForRegister = 'free';
     let selectedUpgradePlanId = 'pro';
 
-    // Genera un emblema SVG limpio tipo monograma como en el video (ej. letras iniciales dentro de doble aro)
-    function buildMonogramSvgDataUrl(storeName, style = 'classic', accentColor = '#0f172a') {
+    function buildMonogramSvgDataUrl(storeName, accentColor = '#0f172a') {
       const cleanName = String(storeName || 'DC').trim();
       const words = cleanName.split(/\s+/).filter(Boolean);
       let initials = 'DC';
@@ -2282,173 +2057,15 @@
       }
       const safeInit = initials.replace(/[^A-Z0-9]/g, '') || 'DC';
       const strokeCol = accentColor || '#0f172a';
-
-      if (style === 'modern') {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="#ffffff"/><rect x="18" y="18" width="204" height="204" rx="38" fill="none" stroke="${strokeCol}" stroke-width="5"/><text x="120" y="142" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="82" letter-spacing="-3" fill="${strokeCol}">${safeInit}</text></svg>`;
-        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-      }
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="#ffffff"/><circle cx="120" cy="120" r="88" fill="none" stroke="#1e293b" stroke-width="4.5"/><circle cx="120" cy="120" r="78" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="120" y="143" text-anchor="middle" font-family="Georgia,Times,serif" font-weight="bold" font-size="80" letter-spacing="-4" fill="#0f172a">${safeInit}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="#ffffff"/><circle cx="120" cy="120" r="88" fill="none" stroke="${strokeCol}" stroke-width="4.5"/><text x="120" y="143" text-anchor="middle" font-family="Georgia,Times,serif" font-weight="bold" font-size="80" letter-spacing="-4" fill="#0f172a">${safeInit}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
-    // Actualiza el favicon de la pestaña del navegador con el monograma o logo de la empresa activa
     function updateDynamicFavicon() {
       const link = document.getElementById('dynamic-favicon');
       if (!link) return;
       const storeName = (appState.company && appState.company.name) || 'Digital Catalog';
-      const brandCol = appState.brandColor || '#0f172a';
-      link.href = buildMonogramSvgDataUrl(storeName, 'classic', brandCol);
-    }
-
-    // Aplica uno de los emblemas monograma generados en el modal de portada
-    function applyGeneratedMonogramEmblem(style) {
-      const nameInput = document.getElementById('input-company-name');
-      const storeName = (nameInput && nameInput.value.trim()) || (appState.company && appState.company.name) || 'Mi Tienda';
-      const svgUrl = buildMonogramSvgDataUrl(storeName, style, appState.brandColor || '#0f172a');
-      applyHeroImageData(svgUrl);
-    }
-
-    // Carga la clave guardada de Shorten World o usa la predeterminada
-    function initShortenWorldKey() {
-      try {
-        const stored = localStorage.getItem(SHORTEN_WORLD_KEY_STORAGE);
-        if (stored && stored.trim()) {
-          SHORTEN_WORLD_CONFIG.apiKey = stored.trim();
-        } else {
-          SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
-        }
-      } catch (e) {
-        SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
-      }
-      const inputEl = document.getElementById('shortenworld-api-key-input');
-      if (inputEl) inputEl.value = SHORTEN_WORLD_CONFIG.apiKey;
-    }
-
-    function updateShortenWorldKeyFromInput(val) {
-      const clean = String(val || '').trim();
-      SHORTEN_WORLD_CONFIG.apiKey = clean;
-      try {
-        if (clean) localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, clean);
-        else localStorage.removeItem(SHORTEN_WORLD_KEY_STORAGE);
-      } catch (e) {}
-      refreshLinkPreviewOnly();
-    }
-
-    function resetDefaultShortenWorldKey() {
-      SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
-      try {
-        localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, DEFAULT_SHORTEN_WORLD_API_KEY);
-      } catch (e) {}
-      const inputEl = document.getElementById('shortenworld-api-key-input');
-      if (inputEl) inputEl.value = DEFAULT_SHORTEN_WORLD_API_KEY;
-      refreshLinkPreviewOnly();
-      showToast('Clave API de Shorten World restaurada');
-    }
-
-    // Extrae URL corta válida desde distintas respuestas JSON de servicios acortadores
-    function extractShortUrlFromResponse(data) {
-      if (!data) return null;
-      if (typeof data === 'string' && /^https?:\/\/\S+/i.test(data.trim())) {
-        return data.trim();
-      }
-      if (typeof data !== 'object') return null;
-      const candidates = [
-        data.shortUrl,
-        data.short_url,
-        data.shorturl,
-        data.url,
-        data.link,
-        data.data && data.data.shortUrl,
-        data.data && data.data.short_url,
-        data.data && data.data.url,
-        data.data && data.data.link,
-        data.link && data.link.shortUrl,
-        data.link && data.link.url
-      ];
-      for (let i = 0; i < candidates.length; i++) {
-        const candidate = candidates[i];
-        if (typeof candidate === 'string' && /^https?:\/\/\S+/i.test(candidate.trim())) {
-          return candidate.trim();
-        }
-      }
-      return null;
-    }
-
-    // Acorta la URL usando Shorten World REST API v1 y, si falla por red/CORS, intenta is.gd/TinyURL o fallback directo #v=...
-    async function shortenUrlWithFallbacks(targetUrl) {
-      const cleanTarget = String(targetUrl || '').trim();
-      if (!cleanTarget) {
-        return { ok: false, shortUrl: null, provider: 'direct', reason: 'URL vacía; usando enlace directo (#v=...).' };
-      }
-
-      const apiKey = String(SHORTEN_WORLD_CONFIG.apiKey || '').trim();
-      if (apiKey) {
-        try {
-          const response = await fetch(SHORTEN_WORLD_CONFIG.apiUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${apiKey}`,
-              'x-api-key': apiKey
-            },
-            body: JSON.stringify({ destination: cleanTarget })
-          });
-
-          if (response.ok) {
-            const payload = await response.json().catch(() => null);
-            const shortLink = extractShortUrlFromResponse(payload);
-            if (shortLink) {
-              return {
-                ok: true,
-                shortUrl: shortLink,
-                provider: 'Shorten World',
-                reason: 'Enlace acortado con Shorten World REST API v1 (con todos los productos y logo incluidos).'
-              };
-            }
-          }
-        } catch (err) {}
-      }
-
-      // Segundo intento: TinyURL API pública (como se ve en el video con tinyurl.com)
-      try {
-        const tinyRes = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(cleanTarget)}`);
-        if (tinyRes.ok) {
-          const tinyText = (await tinyRes.text()).trim();
-          if (/^https?:\/\/tinyurl\.com\/\S+/i.test(tinyText)) {
-            return {
-              ok: true,
-              shortUrl: tinyText,
-              provider: 'TinyURL',
-              reason: 'Enlace acortado vía TinyURL con el catálogo completo sincronizado.'
-            };
-          }
-        }
-      } catch (err) {}
-
-      // Tercer intento: is.gd JSON API
-      try {
-        const isgdRes = await fetch(`https://is.gd/create.php?format=json&url=${encodeURIComponent(cleanTarget)}`);
-        if (isgdRes.ok) {
-          const isgdJson = await isgdRes.json().catch(() => null);
-          const isgdLink = extractShortUrlFromResponse(isgdJson);
-          if (isgdLink) {
-            return {
-              ok: true,
-              shortUrl: isgdLink,
-              provider: 'is.gd',
-              reason: 'Enlace acortado vía is.gd con el catálogo completo sincronizado.'
-            };
-          }
-        }
-      } catch (err) {}
-
-      return {
-        ok: false,
-        shortUrl: null,
-        provider: 'direct',
-        reason: 'Acortador bloqueado por CORS/red en vista local; se usa el enlace directo completo (#v=...) que funciona 100% en móvil y WhatsApp.'
-      };
+      link.href = buildMonogramSvgDataUrl(storeName, appState.brandColor || '#0f172a');
     }
 
     function getCatalogSettings() {
@@ -2640,12 +2257,6 @@
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function scrollToDiagnosticsPanel() {
-      const el = document.getElementById('link-diagnostics-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-      refreshLinkPreviewOnly();
-    }
-
     function sendContactMessage(e) {
       e.preventDefault();
       const name = (document.getElementById('contact-name').value || '').trim();
@@ -2724,8 +2335,7 @@
     }
 
     // =========================================================================
-    // CODIFICACIÓN Y DECODIFICACIÓN COMPLETA DEL ENLACE COMPARTIBLE (#v=...)
-    // Garantiza que SIEMPRE viajen: empresa logueada, portada, secciones y productos
+    // CODIFICACIÓN Y DECODIFICACIÓN DEL CATÁLOGO EN EL HASH (#v=...)
     // =========================================================================
     function encodeStateToBase64Url(stateObj, stripHeavyDataUrls = false) {
       const categories = Array.isArray(stateObj.categories) ? stateObj.categories : [];
@@ -2745,7 +2355,7 @@
         const val = Math.round(Number(prod.priceCOP) || parseRawNumberFromFormattedPrice(prod.price) || 0);
         const cIdx = typeof catIndexMap.get(prod.categoryId) === 'number' ? catIndexMap.get(prod.categoryId) : 0;
         let img = (prod.image || '').trim();
-        if (stripHeavyDataUrls && img.startsWith('data:image/') && !img.startsWith('data:image/svg+xml') && img.length > 1400) {
+        if (stripHeavyDataUrls && img.startsWith('data:image/') && img.length > 4500) {
           img = '';
         }
         const desc = (prod.description || '').trim();
@@ -2769,8 +2379,8 @@
       ];
 
       let hImg = (stateObj.company?.heroImage || '').trim();
-      if (stripHeavyDataUrls && hImg.startsWith('data:image/') && !hImg.startsWith('data:image/svg+xml') && hImg.length > 2600) {
-        hImg = buildMonogramSvgDataUrl(activeStoreName, 'classic', stateObj.brandColor || '#0f172a');
+      if (stripHeavyDataUrls && hImg.startsWith('data:image/') && hImg.length > 6500) {
+        hImg = '';
       }
 
       const heroMeta = [];
@@ -2795,15 +2405,12 @@
 
     function encodeCatalogToHash(stateObj) {
       let encoded = encodeStateToBase64Url(stateObj, false);
-      // Si el hash supera ~4200 chars (límite seguro en acortadores y WhatsApp móvil),
-      // recorta solo las dataURL de productos muy pesadas manteniendo TODOS los productos, precios, secciones y logo.
-      if (encoded.length > 4200) {
+      if (encoded.length > 36000) {
         encoded = encodeStateToBase64Url(stateObj, true);
       }
       return encoded;
     }
 
-    // Decodifica el catálogo desde #v=..., #cat=... o ?v=...
     function decodeCatalogFromHash() {
       try {
         const token = extractSharedTokenFromLocation();
@@ -2905,7 +2512,7 @@
       if (isViewingSharedLink) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        refreshLinkPreviewOnly();
+        refreshCatalogLinkInput();
       } catch (e) {
         showToast('Advertencia: espacio de almacenamiento lleno, usa imágenes más ligeras');
       }
@@ -2956,6 +2563,7 @@
     }
 
     function openAuthModal(tab = 'register', isInitialEntry = false, sectionId = 'acceso') {
+      if (isViewingSharedLink) return;
       switchAuthTab(tab);
       const badge = document.getElementById('selected-plan-badge');
       if (badge) badge.textContent = PLAN_CONFIGS[selectedPlanForRegister]?.name || 'Plan Gratis';
@@ -3024,7 +2632,6 @@
       isEditMode = true;
       saveSession(currentUser);
 
-      // Asegura que el nombre de empresa de la sesión quede sincronizado si aún tenía el nombre demo
       if (!appState.company || !appState.company.name || appState.company.name.includes('(Demo)')) {
         appState.company.name = matched.name;
         appState.company.heroTitle = `Catálogo Oficial de ${matched.name}`;
@@ -3123,32 +2730,8 @@
       if (!isViewingSharedLink) openAuthModal('login', false, 'acceso');
     }
 
-    // Simula abrir el enlace compartido (#v=...) en la misma ventana para comprobar cómo se verá en el teléfono
-    function previewSharedClientViewInApp() {
-      const encoded = encodeCatalogToHash(appState);
-      isSimulatedSharedPreview = true;
-      window.location.hash = `v=${encoded}`;
-    }
-
-    // Regresa de la simulación de enlace compartido al modo edición del propietario
-    function exitSharedLinkPreview() {
-      isSimulatedSharedPreview = false;
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-      isViewingSharedLink = false;
-      appState = loadState();
-      currentUser = loadSession();
-      isEditMode = Boolean(currentUser);
-      activeCategoryId = 'all';
-      renderAll();
-      showToast('De vuelta en tu panel de edición');
-    }
-
     function updateAuthUI() {
       document.body.classList.toggle('client-shared-view', Boolean(isViewingSharedLink));
-      const exitBar = document.getElementById('shared-preview-exit-bar');
-      if (exitBar) {
-        exitBar.classList.toggle('hidden', !isViewingSharedLink);
-      }
 
       const settings = getCatalogSettings();
       const authBox = document.getElementById('drawer-auth-box');
@@ -3328,7 +2911,6 @@
       showToast('Color principal actualizado');
     }
 
-    // Ajusta el marco de portada para que luzca como emblema/tarjeta elegante centrada con reflejo suave
     function syncHeroImageFit() {
       const section = document.getElementById('inicio');
       const stage = document.getElementById('hero-image-stage');
@@ -3357,10 +2939,9 @@
       }
     }
 
-    // Si falla la URL de portada, reemplaza automáticamente por el monograma limpio de la empresa (nunca muestra error roto)
     function handleHeroImageError() {
       const c = appState.company || DEFAULT_DATA.company;
-      const fallbackMonogram = buildMonogramSvgDataUrl(c.name || 'Tienda', 'classic', appState.brandColor || '#0f172a');
+      const fallbackMonogram = buildMonogramSvgDataUrl(c.name || 'Tienda', appState.brandColor || '#0f172a');
       const img = document.getElementById('hero-bg-image');
       if (img && img.src !== fallbackMonogram) {
         img.src = fallbackMonogram;
@@ -3614,22 +3195,23 @@
       });
     }
 
-    function processImageFileToDataUrl(file, maxDim, quality, callback) {
+    // Optimiza imágenes a máx. 480px y calidad JPEG ~0.62
+    function processImageFileToDataUrl(file, callback) {
       if (!file || !file.type.startsWith('image/')) {
         showToast('Selecciona un archivo de imagen válido');
         return;
       }
-      const targetMax = maxDim || IMAGE_COMPRESSION_CONFIG.maxDimension;
-      const targetQuality = typeof quality === 'number' ? quality : IMAGE_COMPRESSION_CONFIG.jpegQuality;
+      const maxDim = IMAGE_COMPRESSION_CONFIG.maxDimension;
+      const quality = IMAGE_COMPRESSION_CONFIG.jpegQuality;
 
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          let w = img.width || targetMax;
-          let h = img.height || targetMax;
-          if (w > targetMax || h > targetMax) {
-            const ratio = Math.min(targetMax / w, targetMax / h);
+          let w = img.width || maxDim;
+          let h = img.height || maxDim;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
             w = Math.max(1, Math.round(w * ratio));
             h = Math.max(1, Math.round(h * ratio));
           }
@@ -3640,7 +3222,7 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          const compactDataUrl = canvas.toDataURL('image/jpeg', targetQuality);
+          const compactDataUrl = canvas.toDataURL('image/jpeg', quality);
           callback(compactDataUrl);
         };
         img.onerror = () => callback(ev.target.result);
@@ -3654,7 +3236,7 @@
       const previewEl = document.getElementById('hero-preview-img');
       if (inputEl) inputEl.value = dataUrl;
       if (previewEl) previewEl.src = dataUrl || 'https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada';
-      showToast('Portada / logo listo y sincronizado');
+      showToast('Portada optimizada (máx. 480px, JPEG ~0.62)');
     }
 
     function clearHeroImage() {
@@ -3678,7 +3260,7 @@
     function handleHeroImageUpload(ev) {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
-      processImageFileToDataUrl(f, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
+      processImageFileToDataUrl(f, applyHeroImageData);
       ev.target.value = '';
     }
 
@@ -3687,7 +3269,7 @@
       document.getElementById('product-preview-img').src = dataUrl || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
       const overlay = document.getElementById('product-image-delete-overlay');
       if (overlay) overlay.classList.add('hidden');
-      showToast('Foto optimizada para enlace rápido');
+      showToast('Foto optimizada (máx. 480px, JPEG ~0.62)');
     }
 
     function toggleProductImageDeleteOption(e) {
@@ -3724,7 +3306,7 @@
       handleDropzoneDragLeave(e, 'hero-dropzone');
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) {
-        processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
+        processImageFileToDataUrl(file, applyHeroImageData);
       }
     }
 
@@ -3733,7 +3315,7 @@
       handleDropzoneDragLeave(e, 'product-dropzone');
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) {
-        processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyProductImageData);
+        processImageFileToDataUrl(file, applyProductImageData);
       }
     }
 
@@ -3751,9 +3333,9 @@
           if (file) {
             e.preventDefault();
             if (productModalOpen) {
-              processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyProductImageData);
+              processImageFileToDataUrl(file, applyProductImageData);
             } else if (companyModalOpen) {
-              processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
+              processImageFileToDataUrl(file, applyHeroImageData);
             }
           }
           break;
@@ -4171,7 +3753,7 @@
         { label: 'Portada / Inicio', href: '#inicio', icon: 'home', action: () => closeDrawer() },
         { label: 'Información de la tienda', href: '#datos-empresa', icon: 'building-2', action: () => { closeDrawer(); toggleCompanySection(true); } },
         { label: 'Secciones del catálogo', href: '#catalogo-productos', icon: 'grid', action: () => closeDrawer() },
-        { label: 'Vista Previa Móvil y Enlaces', href: '#link-diagnostics-section', icon: 'smartphone', action: () => { closeDrawer(); scrollToDiagnosticsPanel(); } }
+        { label: 'Enlace del Catálogo', href: '#catalog-link-section', icon: 'link', action: () => closeDrawer() }
       ];
 
       links.forEach(item => {
@@ -4390,7 +3972,7 @@
     function handleImageUpload(ev) {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
-      processImageFileToDataUrl(f, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyProductImageData);
+      processImageFileToDataUrl(f, applyProductImageData);
       ev.target.value = '';
     }
 
@@ -4797,11 +4379,17 @@
       window.addEventListener('pointerup', onPointerUp);
     }
 
-    // Construye la URL completa con el hash #v=... conteniendo TODOS los datos de la empresa logueada, portada y productos
     function buildShareableCatalogUrl() {
       const baseUrl = window.location.href.split('#')[0];
       const encoded = encodeCatalogToHash(appState);
       return `${baseUrl}#v=${encoded}`;
+    }
+
+    function refreshCatalogLinkInput() {
+      const inputEl = document.getElementById('direct-catalog-link-input');
+      if (inputEl) {
+        inputEl.value = buildShareableCatalogUrl();
+      }
     }
 
     function copyTextToClipboardSafe(text) {
@@ -4828,217 +4416,27 @@
       return Promise.resolve();
     }
 
-    // Actualiza la vista previa móvil y el diagnóstico en vivo en la página
-    function refreshLinkPreviewOnly() {
-      const fullShareUrl = buildShareableCatalogUrl();
-      const urlLen = fullShareUrl.length;
-      diagnosticState.lastUrlLength = urlLen;
-
-      if (!diagnosticState.lastGeneratedUrl || diagnosticState.lastLinkMode.startsWith('Enlace directo')) {
-        diagnosticState.lastGeneratedUrl = fullShareUrl;
-        diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-      }
-
-      const previewInput = document.getElementById('diag-live-link-preview');
-      if (previewInput && diagnosticState.lastGeneratedUrl) {
-        previewInput.value = diagnosticState.lastGeneratedUrl;
-      }
-
-      const modeTag = document.getElementById('diag-link-mode-tag');
-      if (modeTag) modeTag.textContent = diagnosticState.lastLinkMode;
-
-      const lenLabel = document.getElementById('diag-url-length-label');
-      const lenBar = document.getElementById('diag-url-length-bar');
-      const lenBadge = document.getElementById('diag-length-badge');
-      const pct = Math.min(100, Math.round((urlLen / SHORTEN_WORLD_CONFIG.maxSafeUrlLength) * 100));
-
-      if (lenLabel) lenLabel.textContent = `${urlLen} / ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength} caracteres`;
-      if (lenBar) {
-        lenBar.style.width = `${pct}%`;
-        lenBar.className = urlLen > SHORTEN_WORLD_CONFIG.maxSafeUrlLength
-          ? 'h-full bg-amber-500 transition-all duration-300'
-          : 'h-full bg-emerald-500 transition-all duration-300';
-      }
-      if (lenBadge) {
-        if (urlLen > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
-          lenBadge.textContent = 'Compactado auto';
-          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
-        } else {
-          lenBadge.textContent = 'Óptimo para móvil';
-          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
-        }
-      }
-
-      const swBadge = document.getElementById('diag-shortenworld-badge');
-      const swDetail = document.getElementById('diag-shortenworld-detail');
-      const swEndpoint = document.getElementById('diag-shortenworld-endpoint');
-      const hasKey = Boolean(String(SHORTEN_WORLD_CONFIG.apiKey || '').trim());
-
-      if (swBadge) {
-        swBadge.textContent = hasKey ? diagnosticState.shortenWorldStatus : 'Sin clave API';
-        swBadge.className = hasKey
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
-      }
-      if (swDetail) swDetail.textContent = diagnosticState.shortenWorldDetail;
-      if (swEndpoint) swEndpoint.textContent = `Endpoint: ${SHORTEN_WORLD_CONFIG.apiUrl} • Clave: ${hasKey ? 'Configurada ✓' : 'Vacía'}`;
-
-      // Actualizar mockup de teléfono en vivo con el payload decodificado real
-      updateMobileMockupPreview();
-    }
-
-    function updateMobileMockupPreview() {
-      const c = appState.company || DEFAULT_DATA.company;
-      const storeName = c.name || 'Mi Tienda';
-      const initial = storeName.trim().charAt(0).toUpperCase() || 'T';
-      const heroSrc = (c.heroImage || '').trim();
-      const prodCount = Array.isArray(appState.products) ? appState.products.length : 0;
-
-      const domainEl = document.getElementById('mobile-preview-domain');
-      if (domainEl) {
-        domainEl.textContent = diagnosticState.lastLinkMode.includes('Acortado')
-          ? diagnosticState.lastGeneratedUrl.replace(/^https?:\/\//, '')
-          : `catalogo/#v=... (${prodCount} arts.)`;
-      }
-
-      const avEl = document.getElementById('mobile-preview-avatar');
-      if (avEl) {
-        if (heroSrc) {
-          avEl.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="Logo" class="w-full h-full object-cover bg-white" />`;
-        } else {
-          avEl.textContent = initial;
-        }
-      }
-
-      const nameEl = document.getElementById('mobile-preview-store-name');
-      if (nameEl) nameEl.textContent = storeName;
-
-      const countEl = document.getElementById('mobile-preview-count-badge');
-      if (countEl) countEl.textContent = `${prodCount} ${prodCount === 1 ? 'art.' : 'arts.'}`;
-
-      const heroBox = document.getElementById('mobile-preview-hero');
-      const heroImg = document.getElementById('mobile-preview-hero-img');
-      const heroTxt = document.getElementById('mobile-preview-hero-text');
-      const heroTitleEl = document.getElementById('mobile-preview-hero-title');
-      const waEl = document.getElementById('mobile-preview-whatsapp');
-
-      if (heroTitleEl) heroTitleEl.textContent = c.heroTitle || `Catálogo Oficial de ${storeName}`;
-      if (waEl) waEl.textContent = c.whatsapp || 'WhatsApp activo';
-
-      if (heroSrc && heroImg && heroTxt && heroBox) {
-        heroImg.src = heroSrc;
-        heroImg.classList.remove('hidden');
-        heroTxt.classList.add('hidden');
-        heroBox.className = 'bg-slate-100 p-3 flex items-center justify-center min-h-[104px] border-b border-slate-200';
-      } else if (heroImg && heroTxt && heroBox) {
-        heroImg.classList.add('hidden');
-        heroTxt.classList.remove('hidden');
-        heroBox.className = 'bg-slate-900 p-3.5 flex items-center justify-center min-h-[104px]';
-      }
-
-      const listEl = document.getElementById('mobile-preview-products-list');
-      if (listEl) {
-        listEl.innerHTML = '';
-        if (prodCount === 0) {
-          listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic py-2 text-center">Sin productos todavía</p>';
-        } else {
-          appState.products.slice(0, 4).forEach(p => {
-            const item = document.createElement('div');
-            item.className = 'flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white border border-slate-200/80 text-[11px]';
-            item.innerHTML = `
-              <span class="font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
-              <span class="font-extrabold text-brand shrink-0">${escapeHtml(p.price)}</span>
-            `;
-            listEl.appendChild(item);
-          });
-          if (prodCount > 4) {
-            const more = document.createElement('p');
-            more.className = 'text-[10px] text-center font-bold text-slate-500 pt-0.5';
-            more.textContent = `+ ${prodCount - 4} productos más incluidos en el enlace`;
-            listEl.appendChild(more);
-          }
-        }
-      }
-    }
-
-    // Botón "Acortar enlace" (Shorten World REST API v1 + TinyURL/is.gd fallback)
-    async function shortenAndCopyCatalogLink() {
+    function copyDirectCatalogLink() {
       const directUrl = buildShareableCatalogUrl();
-      diagnosticState.lastUrlLength = directUrl.length;
-      showToast('Acortando enlace con tus productos y logo...');
-
-      const result = await shortenUrlWithFallbacks(directUrl);
-      if (result.ok && result.shortUrl) {
-        diagnosticState.shortenWorldStatus = `Activo (${result.provider})`;
-        diagnosticState.shortenWorldDetail = result.reason;
-        diagnosticState.lastGeneratedUrl = result.shortUrl;
-        diagnosticState.lastLinkMode = `Acortado (${result.provider})`;
-        refreshLinkPreviewOnly();
-        await copyTextToClipboardSafe(result.shortUrl);
-        showToast(`¡Enlace acortado (${result.provider}) y copiado listo para WhatsApp!`);
-        return result.shortUrl;
-      }
-
-      diagnosticState.shortenWorldStatus = 'Respaldo directo #v=...';
-      diagnosticState.shortenWorldDetail = result.reason;
-      diagnosticState.lastGeneratedUrl = directUrl;
-      diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-      refreshLinkPreviewOnly();
-      await copyTextToClipboardSafe(directUrl);
-      showToast('Enlace completo copiado listo para abrir en cualquier teléfono');
-      return directUrl;
+      refreshCatalogLinkInput();
+      copyTextToClipboardSafe(directUrl).then(() => {
+        showToast('Enlace del catálogo copiado');
+      });
     }
 
-    // Botón "Copiar enlace" (copia el enlace directo completo sincronizado)
-    async function copyDirectCatalogLink() {
+    function openCatalogLinkInNewTab() {
       const directUrl = buildShareableCatalogUrl();
-      diagnosticState.lastGeneratedUrl = directUrl;
-      diagnosticState.lastUrlLength = directUrl.length;
-      diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-      refreshLinkPreviewOnly();
-      await copyTextToClipboardSafe(directUrl);
-      showToast('¡Enlace de tu catálogo copiado! Ábrelo en tu teléfono para probar');
-    }
-
-    async function copyLivePreviewLink() {
-      const previewInput = document.getElementById('diag-live-link-preview');
-      const link = (previewInput && previewInput.value.trim()) || buildShareableCatalogUrl();
-      await copyTextToClipboardSafe(link);
-      showToast('Enlace copiado al portapapeles');
-    }
-
-    async function runShortenWorldDiagnostic(triggerTestRequest = false) {
-      const fullUrl = buildShareableCatalogUrl();
-      diagnosticState.lastUrlLength = fullUrl.length;
-
-      if (triggerTestRequest) {
-        showToast('Probando acortador con tu catálogo actual...');
-        const res = await shortenUrlWithFallbacks(fullUrl);
-        if (res.ok && res.shortUrl) {
-          diagnosticState.shortenWorldStatus = `Conectado (${res.provider})`;
-          diagnosticState.shortenWorldDetail = res.reason;
-          diagnosticState.lastGeneratedUrl = res.shortUrl;
-          diagnosticState.lastLinkMode = `Acortado (${res.provider})`;
-          showToast(`Acortador OK (${res.provider}): ${res.shortUrl}`);
-        } else {
-          diagnosticState.shortenWorldStatus = 'Respaldo directo activo';
-          diagnosticState.shortenWorldDetail = res.reason;
-          diagnosticState.lastGeneratedUrl = fullUrl;
-          diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
-          showToast('Enlace directo #v=... verificado y listo para móvil');
-        }
-      }
-
-      refreshLinkPreviewOnly();
+      refreshCatalogLinkInput();
+      window.open(directUrl, '_blank', 'noopener,noreferrer');
     }
 
     function copyWhatsAppPromoMessage() {
       if (!checkPlanPermission('whatsappPromo')) return;
-      const shareUrl = diagnosticState.lastGeneratedUrl || buildShareableCatalogUrl();
+      const shareUrl = buildShareableCatalogUrl();
       const c = appState.company || DEFAULT_DATA.company;
       const text = `¡Hola! Te comparto el catálogo digital de *${c.name}*:\n\n${c.heroSubtitle || 'Mira nuestros productos y haz tu pedido directo por WhatsApp.'}\n\nEntra aquí:\n${shareUrl}`;
       copyTextToClipboardSafe(text).then(() => {
-        showToast('Mensaje promocional + enlace copiado para pegar en WhatsApp');
+        showToast('Mensaje promocional + enlace copiado para WhatsApp');
       });
     }
 
@@ -5187,7 +4585,7 @@
       renderProducts();
       renderCart();
       updateEditModeUI();
-      refreshLinkPreviewOnly();
+      refreshCatalogLinkInput();
       refreshIcons();
     }
 
@@ -5210,7 +4608,6 @@
     window.addEventListener('paste', handleGlobalPasteImage);
 
     document.addEventListener('DOMContentLoaded', () => {
-      initShortenWorldKey();
       renderAll();
       initDraggableFloatingCart();
       if (isViewingSharedLink) {
