@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Digital Interactivo — Crea y Comparte tu Tienda</title>
   <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes, pedidos directos por WhatsApp y enlaces cortos con Shorten World." />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e11d48'/%3E%3Cpath d='M18 24h28l-2 22a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4l-2-22zm7-4a7 7 0 0 1 14 0' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2207,10 +2208,18 @@
     const AUTH_USERS_KEY = 'catalogo_admin_users_v1';
     const AUTH_SESSION_KEY = 'catalogo_admin_session_v1';
 
-    // Indica si la URL actual corresponde a un catálogo compartido (#v=... o #cat=...)
+    // Extrae el token codificado desde hash (#v=..., #cat=...) o query (?v=..., ?cat=...)
+    function getSharedPayloadToken() {
+      const rawHash = window.location.hash || '';
+      const rawSearch = window.location.search || '';
+      const combined = `${rawHash}&${rawSearch}`;
+      const match = combined.match(/(?:^|[#?&])(?:v|cat)=([A-Za-z0-9\-_]+)/);
+      return match ? match[1] : null;
+    }
+
+    // Indica si la URL actual corresponde a un catálogo compartido
     function hasSharedHashInUrl() {
-      const hash = window.location.hash || '';
-      return /(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/.test(hash);
+      return Boolean(getSharedPayloadToken());
     }
 
     let isViewingSharedLink = hasSharedHashInUrl();
@@ -2722,16 +2731,11 @@
       ];
 
       const hImg = (stateObj.company?.heroImage || '').trim();
-      const heroMeta = [];
-      if (stateObj.company?.heroTitle && stateObj.company.heroTitle !== stateObj.company.name) {
-        heroMeta[0] = stateObj.company.heroTitle;
-      }
-      if (stateObj.company?.heroSubtitle) {
-        heroMeta[1] = stateObj.company.heroSubtitle;
-      }
-      if (hImg) {
-        heroMeta[2] = hImg;
-      }
+      const heroMeta = [
+        stateObj.company?.heroTitle || stateObj.company?.name || '',
+        stateObj.company?.heroSubtitle || '',
+        hImg
+      ];
 
       const themeMeta = [];
       const cur = stateObj.currencyCode && stateObj.currencyCode !== 'COP' ? stateObj.currencyCode : '';
@@ -2739,8 +2743,7 @@
       if (cur || brand) themeMeta.push(cur);
       if (brand) themeMeta.push(brand);
 
-      const compact = [company, compactCats, compactProds];
-      if (heroMeta.length) compact.push(heroMeta);
+      const compact = [company, compactCats, compactProds, heroMeta];
       if (themeMeta.length) compact.push(themeMeta);
 
       const json = JSON.stringify(compact);
@@ -2750,13 +2753,12 @@
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
-    // Decodifica un catálogo desde el hash de la URL (#v=... o #cat=...)
+    // Decodifica un catálogo desde el hash o parámetro v/cat de la URL
     function decodeCatalogFromHash() {
       try {
-        const hash = window.location.hash || '';
-        const match = hash.match(/(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/);
-        if (!match) return null;
-        let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+        const token = getSharedPayloadToken();
+        if (!token) return null;
+        let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
         while (b64.length % 4) b64 += '=';
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
@@ -2769,6 +2771,8 @@
         const brandColor = themeArr[1] || DEFAULT_DATA.brandColor;
         const currencyCode = CURRENCY_CONFIGS[themeArr[0]] ? themeArr[0] : 'COP';
         const storeName = compArr[0] || 'Tienda Online';
+        const rawDesc = (compArr[4] || '').trim();
+        const cleanDesc = rawDesc === DEFAULT_DATA.company.description ? '' : rawDesc;
 
         const categories = Array.isArray(catsArr)
           ? catsArr.map((cat, idx) => ({
@@ -2814,7 +2818,7 @@
             heroTitle: heroArr[0] || storeName,
             heroSubtitle: heroArr[1] || 'Explora nuestros productos disponibles y haz tu pedido directo por WhatsApp.',
             heroImage: heroArr[2] || '',
-            description: compArr[4] || '',
+            description: cleanDesc,
             whatsapp: compArr[1] || '',
             location: compArr[2] || '',
             hours: compArr[3] || ''
@@ -3306,6 +3310,7 @@
       const blurBg = document.getElementById('hero-bg-blur');
       const overlay = document.getElementById('hero-overlay');
       const defaultContent = document.getElementById('hero-default-content');
+      const hadAttemptedSrc = Boolean(img && img.getAttribute('src'));
       if (section) {
         section.style.backgroundColor = '';
         section.className = 'relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white min-h-[260px] sm:min-h-[340px] flex items-center justify-center';
@@ -3323,7 +3328,28 @@
         overlay.classList.remove('hidden');
       }
       if (defaultContent) defaultContent.classList.remove('hidden');
-      showToast('No se pudo cargar la imagen de portada; intenta con otra URL o sube una foto');
+      if (hadAttemptedSrc) {
+        showToast('No se pudo cargar la imagen de portada; intenta con otra URL o sube una foto');
+      }
+    }
+
+    // Actualiza el favicon de la pestaña y el título según la tienda activa
+    function updatePageFaviconAndTitle(storeName, heroSrc, brandColor) {
+      const cleanName = (storeName || 'Catálogo Digital').trim();
+      document.title = `${cleanName} — Catálogo Digital`;
+      const faviconEl = document.getElementById('dynamic-favicon');
+      if (!faviconEl) return;
+
+      if (heroSrc && (heroSrc.startsWith('data:image/') || /^https?:\/\//i.test(heroSrc))) {
+        faviconEl.type = heroSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+        faviconEl.href = heroSrc;
+        return;
+      }
+
+      const bg = encodeURIComponent(brandColor || '#e11d48');
+      const initial = encodeURIComponent((cleanName.charAt(0) || 'C').toUpperCase());
+      faviconEl.type = 'image/svg+xml';
+      faviconEl.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='${bg}'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3E${initial}%3C/text%3E%3C/svg%3E`;
     }
 
     // Renderiza portada, insignias de promoción/mayorista, enlaces sociales y datos de empresa
@@ -3337,29 +3363,7 @@
       };
 
       const heroSrc = (c.heroImage || '').trim();
-
-      const headerBadge = document.getElementById('header-logo-badge');
-      const companyAvatar = document.getElementById('company-avatar');
-      if (headerBadge) {
-        if (heroSrc) {
-          headerBadge.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="${escapeHtml(c.name || 'Logo')}" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" class="w-full h-full object-cover" />`;
-        } else {
-          headerBadge.textContent = initial;
-        }
-      }
-      if (companyAvatar) {
-        if (heroSrc) {
-          companyAvatar.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="${escapeHtml(c.name || 'Logo')}" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" class="w-full h-full object-cover" />`;
-        } else {
-          companyAvatar.textContent = initial;
-        }
-      }
-
-      setText('header-store-name', c.name || 'Mi Tienda');
-      setText('company-name', c.name || 'Mi Tienda');
-      setText('company-description', c.description || '');
-      setText('company-whatsapp', c.whatsapp || '');
-      setText('company-location', c.location || '');
+      updatePageFaviconAndTitle(c.name, heroSrc, appState.brandColor);
       setText('company-hours', c.hours || '');
 
       setText('hero-display-title', c.heroTitle || c.name || 'Catálogo Digital');
