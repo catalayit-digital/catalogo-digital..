@@ -293,8 +293,8 @@
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
             <div>
-              <p class="font-bold text-slate-900">Copia o abre el enlace</p>
-              <p class="text-slate-500 mt-0.5">Comparte el enlace directo (#v=...) por WhatsApp y el cliente verá tu catálogo.</p>
+              <p class="font-bold text-slate-900">Copia o acorta el enlace</p>
+              <p class="text-slate-500 mt-0.5">Copia el enlace directo (#v=...) o acórtalo en TinyURL para compartir por WhatsApp.</p>
             </div>
           </div>
         </div>
@@ -510,11 +510,11 @@
           </button>
           <button
             type="button"
-            onclick="openCatalogLinkInNewTab()"
+            onclick="shortenCatalogLinkInTinyUrl()"
             class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all active:scale-95"
           >
-            <i data-lucide="external-link" class="w-4 h-4"></i>
-            <span>Abrir enlace</span>
+            <i data-lucide="scissors" class="w-4 h-4"></i>
+            <span>Acortar enlace</span>
           </button>
         </div>
       </div>
@@ -822,11 +822,11 @@
 
         <button
           type="button"
-          onclick="openCatalogLinkInNewTab()"
+          onclick="shortenCatalogLinkInTinyUrl()"
           class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
         >
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>Abrir enlace en nueva pestaña</span>
+          <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+          <span>Acortar enlace en TinyURL</span>
         </button>
 
         <button
@@ -1465,9 +1465,9 @@
 
             <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80 space-y-3">
               <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">4</span>
-              <h4 class="text-base font-extrabold text-slate-900">Copia y comparte</h4>
+              <h4 class="text-base font-extrabold text-slate-900">Copia, acorta y comparte</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Copia el enlace (#v=...) y envíalo para que se abra directamente el catálogo de tu empresa.
+                Copia el enlace (#v=...) o acórtalo en TinyURL y envíalo para que se abra directamente el catálogo de tu empresa.
               </p>
             </div>
           </div>
@@ -2016,6 +2016,7 @@
     const CART_STORAGE_KEY = 'catalogo_digital_cart_v1';
     const AUTH_USERS_KEY = 'catalogo_admin_users_v1';
     const AUTH_SESSION_KEY = 'catalogo_admin_session_v1';
+    const TINYURL_HOME_URL = 'https://tinyurl.com/';
 
     // Detecta si la URL tiene catálogo compartido en #v=... (o #cat=... / ?v=...)
     function extractSharedTokenFromLocation() {
@@ -4424,10 +4425,13 @@
       });
     }
 
-    function openCatalogLinkInNewTab() {
+    function shortenCatalogLinkInTinyUrl() {
       const directUrl = buildShareableCatalogUrl();
       refreshCatalogLinkInput();
-      window.open(directUrl, '_blank', 'noopener,noreferrer');
+      copyTextToClipboardSafe(directUrl).then(() => {
+        showToast('Enlace copiado. Abriendo TinyURL para acortarlo...');
+        window.open(TINYURL_HOME_URL, '_blank', 'noopener,noreferrer');
+      });
     }
 
     function copyWhatsAppPromoMessage() {
