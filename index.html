@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo Digital Interactivo — Crea y Comparte tu Tienda</title>
-  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes, pedidos directos por WhatsApp y enlaces cortos con Shorten World." />
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e11d48'/%3E%3Cpath d='M18 24h28l-2 22a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4l-2-22zm7-4a7 7 0 0 1 14 0' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="Crea tu catálogo digital interactivo con carrito de compras, multimoneda, planes, pedidos directos por WhatsApp y enlaces cortos." />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='22' fill='%23ffffff'%3EDC%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,22 +48,23 @@
 
     #inicio { width: 100%; }
 
-    #hero-bg-image {
-      width: 100%;
-      max-width: 100%;
-      display: block;
+    /* Marco elegante de emblema/portada centrado con reflejo suave */
+    .hero-emblem-card {
       position: relative;
-      z-index: 2;
-      -webkit-box-reflect: below 2px linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.28));
+      z-index: 10;
+      background: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(226, 232, 240, 0.9);
+      -webkit-box-reflect: below 4px linear-gradient(to bottom, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.24));
     }
 
     .hero-mirror-backdrop {
       position: absolute;
       inset: 0;
       z-index: 1;
-      transform: scaleX(-1);
-      opacity: 0.24;
-      filter: blur(8px) saturate(1.2);
+      transform: scaleX(-1) scale(1.08);
+      opacity: 0.22;
+      filter: blur(18px) saturate(1.25);
       pointer-events: none;
       background-position: center;
       background-size: cover;
@@ -105,6 +106,21 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Barra superior cuando se previsualiza enlace compartido en el mismo navegador -->
+  <div id="shared-preview-exit-bar" class="hidden bg-slate-950 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>Estás viendo la <strong>Vista de Cliente del Enlace Compartido</strong> (exactamente como abre en el teléfono).</span>
+    </div>
+    <button
+      type="button"
+      onclick="exitSharedLinkPreview()"
+      class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition-all"
+    >
+      Volver a mi panel de edición
+    </button>
+  </div>
+
   <!-- Encabezado Superior -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
@@ -150,7 +166,7 @@
           class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
         >
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-          <span id="quick-edit-text">Editar</span>
+          <span id="quick-edit-text">Viendo edición</span>
         </button>
 
         <button
@@ -189,14 +205,19 @@
     <section id="inicio" class="relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white min-h-[260px] sm:min-h-[340px] flex items-center justify-center">
       <div id="hero-bg-blur" class="hidden hero-mirror-backdrop"></div>
 
-      <img
-        id="hero-bg-image"
-        src=""
-        alt="Portada de la empresa"
-        onload="syncHeroImageFit()"
-        onerror="handleHeroImageError()"
-        class="hidden w-full select-none"
-      />
+      <!-- Contenedor elegante para emblema / logo / portada subida -->
+      <div id="hero-image-stage" class="hidden relative z-10 w-full max-w-5xl mx-auto px-4 py-6 sm:py-9 flex flex-col items-center justify-center">
+        <div id="hero-emblem-wrapper" class="hero-emblem-card overflow-hidden flex items-center justify-center">
+          <img
+            id="hero-bg-image"
+            src=""
+            alt="Portada de la empresa"
+            onload="syncHeroImageFit()"
+            onerror="handleHeroImageError()"
+            class="block select-none"
+          />
+        </div>
+      </div>
 
       <div id="hero-overlay" class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/45 transition-opacity"></div>
 
@@ -281,15 +302,15 @@
             <span class="w-6 h-6 rounded-full bg-brand text-white font-extrabold flex items-center justify-center shrink-0">2</span>
             <div>
               <p class="font-bold text-slate-900">Agrega secciones y productos</p>
-              <p class="text-slate-500 mt-0.5">Las fotos se comprimen a máx. 480px (~0.62 JPEG) para mantener el enlace ligero.</p>
+              <p class="text-slate-500 mt-0.5">Las fotos se comprimen automáticamente para que el enlace abra rápido en cualquier teléfono.</p>
             </div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
             <div>
-              <p class="font-bold text-slate-900">Comparte con Shorten World</p>
-              <p class="text-slate-500 mt-0.5">Acorta tu enlace con Shorten World REST API v1 o usa #v=... como fallback automático.</p>
+              <p class="font-bold text-slate-900">Acorta o copia el enlace</p>
+              <p class="text-slate-500 mt-0.5">Usa "Acortar enlace" o "Copiar enlace" y compártelo por WhatsApp con todos tus productos sincronizados.</p>
             </div>
           </div>
         </div>
@@ -390,10 +411,10 @@
 
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5" id="categories-bar"></div>
 
-      <!-- Panel Rápido de Edición -->
+      <!-- Panel Rápido de Creación y Publicación (con Acortar enlace + Copiar enlace como en el video) -->
       <div class="edit-only hidden mb-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-md">
         <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-white/10">
+          <div class="p-2 rounded-xl bg-white/10 shrink-0">
             <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
           </div>
           <div>
@@ -406,7 +427,7 @@
           <button
             type="button"
             onclick="openManageProductsModal()"
-            class="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            class="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95"
           >
             <i data-lucide="package-search" class="w-4 h-4"></i>
             <span>Administrar Productos</span>
@@ -414,7 +435,7 @@
           <button
             type="button"
             onclick="openCatalogSettingsModal()"
-            class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95"
           >
             <i data-lucide="settings" class="w-4 h-4"></i>
             <span>Configuración</span>
@@ -422,31 +443,32 @@
           <button
             type="button"
             onclick="scrollToDiagnosticsPanel()"
-            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all"
+            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-95"
           >
             <i data-lucide="activity" class="w-4 h-4"></i>
             <span>Diagnóstico</span>
           </button>
           <button
+            id="panel-shorten-btn"
             type="button"
-            onclick="copyShareableCatalogLink()"
-            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          >
-            <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span>Copiar enlace</span>
-          </button>
-          <button
-            type="button"
-            onclick="openTinyUrlShortener()"
-            class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            onclick="shortenAndCopyCatalogLink()"
+            class="px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
           >
             <i data-lucide="external-link" class="w-4 h-4"></i>
             <span>Acortar enlace</span>
           </button>
           <button
             type="button"
+            onclick="copyDirectCatalogLink()"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+          >
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Copiar enlace</span>
+          </button>
+          <button
+            type="button"
             onclick="openProductModal()"
-            class="px-4 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all"
+            class="px-4 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
           >
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>+ Nuevo Producto</span>
@@ -485,149 +507,201 @@
       </div>
     </section>
 
-    <!-- Apartado Visual de Diagnóstico y Estado de Enlaces / Shorten World -->
+    <!-- Apartado Visual de Vista Previa Móvil / WhatsApp y Diagnóstico de Enlaces -->
     <section id="link-diagnostics-section" class="max-w-5xl mx-auto px-4 pb-24 scroll-mt-20">
-      <div class="bg-section-card rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-5">
+      <div class="bg-section-card rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
-              <i data-lucide="link-2" class="w-5 h-5"></i>
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
             </div>
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Estado de Enlaces y Diagnóstico</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-section-main">Shorten World REST API v1 y Longitud de URL</h3>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Apartado Visual y Sincronización Móvil</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-section-main">Vista Previa en Teléfono, WhatsApp y Acortador de Enlaces</h3>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onclick="runShortenWorldDiagnostic(true)"
-              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
+              onclick="previewSharedClientViewInApp()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
             >
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Probar Shorten World</span>
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>Simular apertura en teléfono</span>
             </button>
             <button
               type="button"
-              onclick="copyShareableCatalogLink()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
-            >
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar enlace</span>
-            </button>
-            <button
-              type="button"
-              onclick="openTinyUrlShortener()"
-              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95"
+              onclick="shortenAndCopyCatalogLink()"
+              class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
             >
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               <span>Acortar enlace</span>
             </button>
+            <button
+              type="button"
+              onclick="copyDirectCatalogLink()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all active:scale-95"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copiar enlace</span>
+            </button>
           </div>
         </div>
 
-        <!-- Tarjetas de estado Shorten World y Longitud -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Tarjeta Shorten World -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="zap" class="w-4 h-4 text-indigo-600"></i>
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Estado de Shorten World</h4>
+        <!-- Grid: Simulador de Teléfono + Diagnóstico Shorten World -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Columna Izquierda: Mockup Visual de cómo abre en el Teléfono -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="w-full max-w-[310px] rounded-[2.2rem] bg-slate-900 p-3 shadow-xl border-4 border-slate-800">
+              <div class="w-20 h-1.5 rounded-full bg-slate-700 mx-auto mb-2.5"></div>
+              <div class="bg-slate-50 rounded-[1.6rem] overflow-hidden border border-slate-200 text-slate-900">
+                <!-- Barra navegador móvil -->
+                <div class="bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-1.5">
+                  <i data-lucide="lock" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                  <span id="mobile-preview-domain" class="text-[10px] font-mono text-slate-500 truncate">catalogo-digital/#v=...</span>
+                </div>
+
+                <!-- Encabezado móvil sincronizado con la empresa logueada -->
+                <div class="bg-white px-3 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div id="mobile-preview-avatar" class="w-7 h-7 rounded-xl bg-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0 overflow-hidden">
+                      N
+                    </div>
+                    <div class="min-w-0">
+                      <p id="mobile-preview-store-name" class="text-xs font-extrabold text-slate-900 truncate">Nova Store</p>
+                      <p class="text-[9px] text-slate-400 truncate">Catálogo verificado</p>
+                    </div>
+                  </div>
+                  <span id="mobile-preview-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0">
+                    4 arts.
+                  </span>
+                </div>
+
+                <!-- Portada móvil -->
+                <div id="mobile-preview-hero" class="bg-slate-900 p-3.5 flex items-center justify-center min-h-[104px]">
+                  <img id="mobile-preview-hero-img" src="" alt="Portada móvil" class="hidden w-20 h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md" />
+                  <div id="mobile-preview-hero-text" class="text-center text-white space-y-1">
+                    <p id="mobile-preview-hero-title" class="text-xs font-extrabold leading-snug line-clamp-2">Catálogo Oficial</p>
+                    <p id="mobile-preview-whatsapp" class="text-[10px] text-emerald-300 font-semibold">+58 412-5550199</p>
+                  </div>
+                </div>
+
+                <!-- Lista rápida de productos incluidos en el enlace -->
+                <div class="p-3 space-y-2">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Productos incluidos en el link</p>
+                  <div id="mobile-preview-products-list" class="space-y-1.5 max-h-[155px] overflow-y-auto no-scrollbar"></div>
+                </div>
               </div>
-              <span id="diag-shortenworld-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
-                Clave configurada
-              </span>
             </div>
-            <p id="diag-shortenworld-detail" class="text-xs text-slate-600 leading-relaxed">
-              Envía POST a https://api.shortenworld.com/v1/entity/link/create con payload { destination: targetUrl }. Si no responde o ocurre un error de red/CORS, hace fallback limpio al enlace directo (#v=...).
+            <p class="text-[11px] text-slate-500 text-center mt-2.5 max-w-xs">
+              Vista previa exacta del payload codificado en el enlace que recibirá tu cliente en su teléfono.
             </p>
-            <div class="space-y-1.5 pt-1">
-              <label for="shortenworld-api-key-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Clave API de Shorten World
-              </label>
-              <div class="flex items-center gap-2">
+          </div>
+
+          <!-- Columna Derecha: Estado de Shorten World, Compresión y Enlace en Vivo -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Tarjeta Shorten World -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-indigo-600"></i>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Acortador de Enlaces (Shorten World REST API v1 + Respaldo)</h4>
+                </div>
+                <span id="diag-shortenworld-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
+                  Clave configurada
+                </span>
+              </div>
+
+              <p id="diag-shortenworld-detail" class="text-xs text-slate-600 leading-relaxed">
+                Al pulsar "Acortar enlace", se envía el enlace completo con tu empresa, portada y productos a Shorten World REST API v1 (con respaldo automático a TinyURL/is.gd o enlace directo #v=...).
+              </p>
+
+              <div class="space-y-1.5 pt-1">
+                <label for="shortenworld-api-key-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Clave API de Shorten World
+                </label>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="shortenworld-api-key-input"
+                    type="text"
+                    oninput="updateShortenWorldKeyFromInput(this.value)"
+                    placeholder="9bspxvarc9q4jfiowgh2ww2r3rad63yr"
+                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onclick="runShortenWorldDiagnostic(true)"
+                    class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0"
+                  >
+                    Probar API
+                  </button>
+                  <button
+                    type="button"
+                    onclick="resetDefaultShortenWorldKey()"
+                    title="Restaurar clave predeterminada"
+                    class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 shrink-0"
+                  >
+                    Restaurar
+                  </button>
+                </div>
+              </div>
+              <p id="diag-shortenworld-endpoint" class="text-[11px] font-mono text-slate-500 truncate"></p>
+            </div>
+
+            <!-- Tarjeta Longitud y Optimización para Móvil -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Optimización Automática para Móvil (100% Sincronizado)</h4>
+                </div>
+                <span id="diag-length-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
+                  Optimizado
+                </span>
+              </div>
+              <p id="diag-length-detail" class="text-xs text-slate-600 leading-relaxed">
+                Cada enlace incluye tu empresa logueada, portada, secciones y todos los productos. Si hay fotos pesadas, se optimizan automáticamente dentro del enlace para que nunca se pierdan al abrir en el teléfono.
+              </p>
+              <div class="space-y-1 pt-1">
+                <div class="flex items-center justify-between text-[11px] font-bold">
+                  <span class="text-slate-600">Tamaño del enlace compartible</span>
+                  <span id="diag-url-length-label" class="text-slate-900 tabular-nums">0 / 3500 caracteres</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div id="diag-url-length-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vista previa en vivo del enlace generado -->
+            <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                  Enlace Compartible Listo para WhatsApp
+                </span>
+                <span id="diag-link-mode-tag" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-slate-200">
+                  Enlace directo (#v=...)
+                </span>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <input
-                  id="shortenworld-api-key-input"
+                  id="diag-live-link-preview"
                   type="text"
-                  oninput="updateShortenWorldKeyFromInput(this.value)"
-                  placeholder="9bspxvarc9q4jfiowgh2ww2r3rad63yr"
-                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-900"
+                  readonly
+                  value=""
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono text-emerald-300 focus:outline-none"
                 />
                 <button
                   type="button"
-                  onclick="resetDefaultShortenWorldKey()"
-                  title="Restaurar clave predeterminada"
-                  class="px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 shrink-0"
+                  onclick="copyLivePreviewLink()"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
                 >
-                  Restaurar
+                  <i data-lucide="check-square" class="w-4 h-4"></i>
+                  <span>Copiar link</span>
                 </button>
               </div>
             </div>
-            <p id="diag-shortenworld-endpoint" class="text-[11px] font-mono text-slate-500 truncate"></p>
-          </div>
-
-          <!-- Tarjeta Longitud y Fallback -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Enlace Directo y Límite (2048)</h4>
-              </div>
-              <span id="diag-length-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
-                Dentro del límite
-              </span>
-            </div>
-            <p id="diag-length-detail" class="text-xs text-slate-600 leading-relaxed">
-              Las imágenes se comprimen a máx. 480px y calidad JPEG ~0.62 para mantener el hash (#v=...) compacto y portable.
-            </p>
-            <div class="space-y-1 pt-1">
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="text-slate-600">Longitud URL directa (#v=...)</span>
-                <span id="diag-url-length-label" class="text-slate-900 tabular-nums">0 / 2048 caracteres</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                <div id="diag-url-length-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Vista previa en vivo del enlace generado -->
-        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-              Vista Previa en Vivo del Enlace Compartible
-            </span>
-            <span id="diag-link-mode-tag" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-slate-200">
-              Enlace directo (#v=...)
-            </span>
-          </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input
-              id="diag-live-link-preview"
-              type="text"
-              readonly
-              value=""
-              class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono text-emerald-300 focus:outline-none"
-            />
-            <button
-              type="button"
-              onclick="copyLivePreviewLink()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
-            >
-              <i data-lucide="check-square" class="w-4 h-4"></i>
-              <span>Copiar enlace</span>
-            </button>
-            <button
-              type="button"
-              onclick="openTinyUrlShortener()"
-              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition-all"
-            >
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-              <span>Acortar enlace</span>
-            </button>
           </div>
         </div>
       </div>
@@ -920,22 +994,13 @@
           </div>
           <div>
             <p class="text-xs font-extrabold text-emerald-950">Publicar y Compartir</p>
-            <p class="text-[10px] text-emerald-800">Shorten World con fallback a #v=...</p>
+            <p class="text-[10px] text-emerald-800">Sincronizado para teléfono y WhatsApp</p>
           </div>
         </div>
 
         <button
           type="button"
-          onclick="copyShareableCatalogLink()"
-          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
-        >
-          <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span>Copiar enlace</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="openTinyUrlShortener()"
+          onclick="shortenAndCopyCatalogLink()"
           class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
         >
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -944,11 +1009,20 @@
 
         <button
           type="button"
-          onclick="closeDrawer();scrollToDiagnosticsPanel()"
+          onclick="copyDirectCatalogLink()"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
+        >
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span>Copiar enlace</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="closeDrawer();previewSharedClientViewInApp()"
           class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
         >
-          <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-          <span>Ver diagnóstico Shorten World</span>
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Probar cómo abre en teléfono</span>
         </button>
 
         <button
@@ -1391,12 +1465,6 @@
         Esta acción eliminará tu cuenta, cancelará tu suscripción actual y cerrará tu sesión. ¿Deseas eliminar tu cuenta y cancelar tu suscripción?
       </p>
 
-      <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-xs text-rose-900 space-y-1">
-        <p class="font-bold">Al confirmar:</p>
-        <p>• Se cancelará tu suscripción y se borrarán tus datos de usuario.</p>
-        <p>• Se cerrará la sesión y volverás al estado inicial sin sesión.</p>
-      </div>
-
       <div class="pt-1 flex flex-col-reverse sm:flex-row justify-end gap-2">
         <button
           type="button"
@@ -1462,7 +1530,7 @@
           <div class="lg:col-span-6 text-white space-y-5">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Tu tienda lista para recibir pedidos por WhatsApp • Shorten World</span>
+              <span>Tu tienda lista para recibir pedidos por WhatsApp</span>
             </div>
 
             <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
@@ -1470,19 +1538,8 @@
             </h2>
 
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Incluye compresión automática de imágenes, acortamiento con Shorten World y fallback automático a enlace directo.
+              Regístrate para comenzar con el <strong class="text-white">Plan Gratis</strong> o selecciona <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>. Tu catálogo y productos quedan listos para acortar y abrir en cualquier teléfono.
             </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
-                <p class="text-xs font-extrabold text-emerald-400">Carrito + WhatsApp</p>
-                <p class="text-xs text-slate-300 mt-1">Tus clientes suman cantidades y envían el pedido listo.</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
-                <p class="text-xs font-extrabold text-amber-300">Multimoneda</p>
-                <p class="text-xs text-slate-300 mt-1">Visualiza precios en COP, USD, VES, MXN, ARS, CLP, PEN y EUR.</p>
-              </div>
-            </div>
           </div>
 
           <div class="lg:col-span-6 bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8">
@@ -1598,15 +1655,15 @@
               <span class="w-9 h-9 rounded-2xl bg-brand text-white font-black text-sm flex items-center justify-center">3</span>
               <h4 class="text-base font-extrabold text-slate-900">Carga tus productos</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Sube, pega o arrastra fotos; se optimizan automáticamente a máx. 480px y calidad JPEG ~0.62.
+                Sube, pega o arrastra fotos; se optimizan automáticamente para que nunca fallen en el teléfono.
               </p>
             </div>
 
             <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200/80 space-y-3">
               <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center">4</span>
-              <h4 class="text-base font-extrabold text-slate-900">Comparte y vende</h4>
+              <h4 class="text-base font-extrabold text-slate-900">Acorta y vende</h4>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Acorta tu enlace con Shorten World o usa el enlace directo (#v=...) y recibe pedidos por WhatsApp.
+                Usa "Acortar enlace" o "Copiar enlace" y compártelo en WhatsApp listo para recibir pedidos.
               </p>
             </div>
           </div>
@@ -1616,9 +1673,6 @@
           <div class="text-center max-w-2xl mx-auto space-y-2 text-white">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Funciones Según tu Plan</span>
             <h3 class="text-2xl sm:text-4xl font-black">Planes diseñados para crecer contigo</h3>
-            <p class="text-sm text-slate-300">
-              Comienza con <strong class="text-white">Plan Gratis</strong> o activa <strong class="text-amber-300">Plan Pro</strong> / <strong class="text-white">Plan Empresas</strong>.
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -1628,18 +1682,14 @@
                   <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Inicial</span>
                   <h4 class="text-xl font-black text-slate-900 mt-1">Plan Gratis</h4>
                   <p class="text-3xl font-black text-slate-900 mt-2">$0 <span class="text-xs font-semibold text-slate-500">/ mes</span></p>
-                  <p class="text-xs text-slate-500 mt-1">Ideal para probar y lanzar tus primeros productos.</p>
                 </div>
-
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2 border-t border-slate-100">
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Hasta <strong>15 productos</strong> activos</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Hasta <strong>3 secciones</strong></span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Portada personalizada</strong> con imagen</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Portada personalizada</strong> con logo</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Carrito de compras + WhatsApp</span></li>
-                  <li class="flex items-center gap-2 text-slate-400"><i data-lucide="lock" class="w-4 h-4 shrink-0"></i><span>Colores personalizados (Plan Pro+)</span></li>
                 </ul>
               </div>
-
               <button type="button" onclick="selectPlanAndScroll('free')" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition-all">
                 Empezar con Plan Gratis
               </button>
@@ -1649,23 +1699,17 @@
               <span class="self-start px-3 py-1 rounded-full bg-brand text-white text-[11px] font-extrabold uppercase tracking-wider">
                 Más Popular
               </span>
-
               <div class="space-y-4">
                 <div>
                   <h4 class="text-xl font-black text-slate-900">Plan Pro</h4>
                   <p class="text-3xl font-black text-brand mt-2">$9 <span class="text-xs font-semibold text-slate-500">USD / mes</span></p>
-                  <p class="text-xs text-slate-500 mt-1">Para negocios que necesitan catálogo sin límites y marca propia.</p>
                 </div>
-
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2 border-t border-slate-100">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Productos ilimitados</strong></span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Secciones ilimitadas</strong></span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Portada personalizada</strong> con imagen</span></li>
+                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Productos y secciones ilimitadas</strong></span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Colores personalizados</strong> de marca y página</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Mensaje promocional listo para WhatsApp</span></li>
                 </ul>
               </div>
-
               <button type="button" onclick="selectPlanAndScroll('pro')" class="w-full py-3 rounded-2xl bg-brand hover-bg-brand text-white text-xs sm:text-sm font-extrabold shadow-md transition-all">
                 Elegir Plan Pro
               </button>
@@ -1677,17 +1721,13 @@
                   <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Escala Total</span>
                   <h4 class="text-xl font-black text-slate-900 mt-1">Plan Empresas</h4>
                   <p class="text-3xl font-black text-slate-900 mt-2">$24 <span class="text-xs font-semibold text-slate-500">USD / mes</span></p>
-                  <p class="text-xs text-slate-500 mt-1">Control total, respaldo de datos y operación continua.</p>
                 </div>
-
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 pt-2 border-t border-slate-100">
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Todo lo incluido en <strong>Plan Pro</strong></span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Respaldo y carga JSON</strong> del catálogo</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Multimoneda y enlace de cliente</span></li>
                   <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Soporte prioritario por WhatsApp</span></li>
                 </ul>
               </div>
-
               <button type="button" onclick="selectPlanAndScroll('business')" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition-all">
                 Elegir Plan Empresas
               </button>
@@ -1701,23 +1741,8 @@
               <span class="text-xs font-extrabold uppercase tracking-wider text-brand">Soporte y Ventas</span>
               <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Contáctenos</h3>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                ¿Tienes dudas sobre qué plan elegir, cómo activar tu pago o cómo configurar tu tienda? Escríbenos y te ayudamos.
+                ¿Tienes dudas sobre cómo configurar o compartir tu catálogo? Escríbenos por WhatsApp.
               </p>
-
-              <div class="space-y-3 pt-2 text-xs sm:text-sm">
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                  <span class="font-semibold text-slate-800">WhatsApp: +58 412-5550199</span>
-                </div>
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <i data-lucide="mail" class="w-4 h-4 text-brand shrink-0"></i>
-                  <span class="font-semibold text-slate-800">Correo: soporte@catalogodigital.app</span>
-                </div>
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <i data-lucide="clock" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                  <span class="font-semibold text-slate-800">Lun - Sáb: 8:00 AM - 8:00 PM</span>
-                </div>
-              </div>
             </div>
 
             <form onsubmit="sendContactMessage(event)" class="lg:col-span-7 space-y-4">
@@ -1733,7 +1758,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Mensaje o consulta *</label>
-                <textarea id="contact-message" rows="4" required placeholder="Cuéntanos en qué te podemos ayudar..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900"></textarea>
+                <textarea id="contact-message" rows="3" required placeholder="Cuéntanos en qué te podemos ayudar..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900"></textarea>
               </div>
               <button type="submit" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-md transition-all">
                 <i data-lucide="send" class="w-4 h-4"></i>
@@ -1758,7 +1783,7 @@
 
       <form id="company-form" onsubmit="saveCompanyData(event)" class="space-y-4 mt-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Imagen de Portada (Optimizada máx. 480px, JPEG ~0.62)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Logo o Imagen de Portada (Sincronizada para móvil y enlaces)</label>
           <div
             id="hero-dropzone"
             ondragover="handleDropzoneDragOver(event,'hero-dropzone')"
@@ -1766,16 +1791,16 @@
             ondrop="handleHeroImageDrop(event)"
             class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 transition-all"
           >
-            <img id="hero-preview-img" src="https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada" alt="Vista previa de portada" class="w-28 h-20 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+            <img id="hero-preview-img" src="https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada" alt="Vista previa de portada" class="w-24 h-24 rounded-2xl object-contain p-1.5 bg-white border border-slate-200 shrink-0" />
             <div class="flex-1 w-full space-y-2">
               <p class="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
                 <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-brand shrink-0"></i>
-                <span>Pega con <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-800">Ctrl+V</kbd> o arrastra una imagen aquí</span>
+                <span>Sube tu logo, pega con <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-bold text-slate-800">Ctrl+V</kbd> o elige un emblema</span>
               </p>
               <div class="flex items-center gap-2">
                 <label class="flex-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                  <span>Subir foto</span>
+                  <span>Subir foto / logo</span>
                   <input type="file" id="hero-file-input" accept="image/*" onchange="handleHeroImageUpload(event)" class="hidden" />
                 </label>
                 <button
@@ -1786,6 +1811,14 @@
                 >
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   <span>Quitar</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <button type="button" onclick="applyGeneratedMonogramEmblem('classic')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold text-slate-700">
+                  Emblema Monograma
+                </button>
+                <button type="button" onclick="applyGeneratedMonogramEmblem('modern')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold text-slate-700">
+                  Sello Moderno
                 </button>
               </div>
               <input
@@ -1891,7 +1924,7 @@
       <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4 mt-4">
         <input type="hidden" id="edit-product-id" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto del Producto (Compacta máx. 480px, JPEG ~0.62)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto del Producto (Compacta para enlaces rápidos)</label>
           <div
             id="product-dropzone"
             ondragover="handleDropzoneDragOver(event,'product-dropzone')"
@@ -2046,28 +2079,27 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN CENTRALIZADA DE SHORTEN WORLD REST API v1 Y TINYURL
+    // CONFIGURACIÓN DE ACORTADORES Y COMPRESIÓN COMPACTA PARA MÓVIL
     // =========================================================================
     const DEFAULT_SHORTEN_WORLD_API_KEY = '9bspxvarc9q4jfiowgh2ww2r3rad63yr';
     const SHORTEN_WORLD_KEY_STORAGE = 'catalogo_shorten_world_api_key_v1';
-    const TINYURL_REDIRECT_URL = 'https://tinyurl.com';
 
     const SHORTEN_WORLD_CONFIG = {
       apiUrl: 'https://api.shortenworld.com/v1/entity/link/create',
       apiKey: DEFAULT_SHORTEN_WORLD_API_KEY,
-      maxSafeUrlLength: 2048
+      maxSafeUrlLength: 3500
     };
 
     const IMAGE_COMPRESSION_CONFIG = {
-      maxDimension: 480,
-      jpegQuality: 0.62
+      maxDimension: 360,
+      jpegQuality: 0.56,
+      shareMaxDimension: 210,
+      shareJpegQuality: 0.44
     };
 
     const diagnosticState = {
-      shortenWorldStatus: 'Listo con clave',
-      shortenWorldDetail: 'Endpoint https://api.shortenworld.com/v1/entity/link/create configurado con payload { destination: targetUrl }. Hace fallback limpio a #v=... si falla o no devuelve enlace corto.',
-      lengthStatus: 'Dentro del límite',
-      lengthDetail: 'Las imágenes se comprimen a máx. 480px y calidad JPEG ~0.62 para mantener el enlace compacto.',
+      shortenWorldStatus: 'Clave configurada',
+      shortenWorldDetail: 'Listo para acortar enlaces con Shorten World REST API v1 y respaldo automático para abrir en cualquier teléfono.',
       lastGeneratedUrl: '',
       lastUrlLength: 0,
       lastLinkMode: 'Enlace directo (#v=...)'
@@ -2171,7 +2203,7 @@
           priceCOP: 75000,
           price: '$75.000 COP',
           description: 'Set completo de 12 brochas ultrasuaves con estuche organizador rígido.',
-          image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=800&q=80'
+          image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75'
         },
         {
           id: 'prod-2',
@@ -2180,7 +2212,7 @@
           priceCOP: 120000,
           price: '$120.000 COP',
           description: 'Mantiene tus bebidas frías hasta por 24 horas y calientes por 12 horas.',
-          image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80'
+          image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=75'
         },
         {
           id: 'prod-3',
@@ -2189,7 +2221,7 @@
           priceCOP: 189000,
           price: '$189.000 COP',
           description: 'Sonido envolvente de alta definición, estuche USB-C y 28h de autonomía.',
-          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80'
+          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=75'
         },
         {
           id: 'prod-4',
@@ -2198,7 +2230,7 @@
           priceCOP: 92000,
           price: '$92.000 COP',
           description: '18 tonos altamente pigmentados entre acabados mate y satinados.',
-          image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80'
+          image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=75'
         }
       ]
     };
@@ -2208,21 +2240,25 @@
     const AUTH_USERS_KEY = 'catalogo_admin_users_v1';
     const AUTH_SESSION_KEY = 'catalogo_admin_session_v1';
 
-    // Extrae el token codificado desde hash (#v=..., #cat=...) o query (?v=..., ?cat=...)
-    function getSharedPayloadToken() {
-      const rawHash = window.location.hash || '';
-      const rawSearch = window.location.search || '';
-      const combined = `${rawHash}&${rawSearch}`;
-      const match = combined.match(/(?:^|[#?&])(?:v|cat)=([A-Za-z0-9\-_]+)/);
-      return match ? match[1] : null;
+    // Detecta si la URL actual trae catálogo compartido en hash (#v=... o #cat=...) o en query (?v=...)
+    function extractSharedTokenFromLocation() {
+      const hash = window.location.hash || '';
+      const hashMatch = hash.match(/(?:^|[#&])(?:v|cat)=([A-Za-z0-9\-_]+)/);
+      if (hashMatch && hashMatch[1]) return hashMatch[1];
+
+      const search = window.location.search || '';
+      const queryMatch = search.match(/(?:^\?|&)(?:v|cat)=([A-Za-z0-9\-_]+)/);
+      if (queryMatch && queryMatch[1]) return queryMatch[1];
+
+      return null;
     }
 
-    // Indica si la URL actual corresponde a un catálogo compartido
     function hasSharedHashInUrl() {
-      return Boolean(getSharedPayloadToken());
+      return Boolean(extractSharedTokenFromLocation());
     }
 
     let isViewingSharedLink = hasSharedHashInUrl();
+    let isSimulatedSharedPreview = false;
     let appState = loadState();
     let cartItems = loadCart();
     let currentUser = isViewingSharedLink ? null : loadSession();
@@ -2234,13 +2270,46 @@
     let selectedPlanForRegister = 'free';
     let selectedUpgradePlanId = 'pro';
 
-    // Redirige directamente a https://tinyurl.com en una nueva pestaña
-    function openTinyUrlShortener() {
-      window.open(TINYURL_REDIRECT_URL, '_blank', 'noopener,noreferrer');
-      showToast('Abriendo TinyURL en una nueva pestaña...');
+    // Genera un emblema SVG limpio tipo monograma como en el video (ej. letras iniciales dentro de doble aro)
+    function buildMonogramSvgDataUrl(storeName, style = 'classic', accentColor = '#0f172a') {
+      const cleanName = String(storeName || 'DC').trim();
+      const words = cleanName.split(/\s+/).filter(Boolean);
+      let initials = 'DC';
+      if (words.length >= 2) {
+        initials = (words[0][0] + words[1][0]).toUpperCase();
+      } else if (words.length === 1) {
+        initials = words[0].slice(0, 2).toUpperCase();
+      }
+      const safeInit = initials.replace(/[^A-Z0-9]/g, '') || 'DC';
+      const strokeCol = accentColor || '#0f172a';
+
+      if (style === 'modern') {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="#ffffff"/><rect x="18" y="18" width="204" height="204" rx="38" fill="none" stroke="${strokeCol}" stroke-width="5"/><text x="120" y="142" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="82" letter-spacing="-3" fill="${strokeCol}">${safeInit}</text></svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="48" fill="#ffffff"/><circle cx="120" cy="120" r="88" fill="none" stroke="#1e293b" stroke-width="4.5"/><circle cx="120" cy="120" r="78" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="120" y="143" text-anchor="middle" font-family="Georgia,Times,serif" font-weight="bold" font-size="80" letter-spacing="-4" fill="#0f172a">${safeInit}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
-    // Carga la clave guardada de Shorten World o usa la clave predeterminada
+    // Actualiza el favicon de la pestaña del navegador con el monograma o logo de la empresa activa
+    function updateDynamicFavicon() {
+      const link = document.getElementById('dynamic-favicon');
+      if (!link) return;
+      const storeName = (appState.company && appState.company.name) || 'Digital Catalog';
+      const brandCol = appState.brandColor || '#0f172a';
+      link.href = buildMonogramSvgDataUrl(storeName, 'classic', brandCol);
+    }
+
+    // Aplica uno de los emblemas monograma generados en el modal de portada
+    function applyGeneratedMonogramEmblem(style) {
+      const nameInput = document.getElementById('input-company-name');
+      const storeName = (nameInput && nameInput.value.trim()) || (appState.company && appState.company.name) || 'Mi Tienda';
+      const svgUrl = buildMonogramSvgDataUrl(storeName, style, appState.brandColor || '#0f172a');
+      applyHeroImageData(svgUrl);
+    }
+
+    // Carga la clave guardada de Shorten World o usa la predeterminada
     function initShortenWorldKey() {
       try {
         const stored = localStorage.getItem(SHORTEN_WORLD_KEY_STORAGE);
@@ -2256,21 +2325,16 @@
       if (inputEl) inputEl.value = SHORTEN_WORLD_CONFIG.apiKey;
     }
 
-    // Actualiza la clave de Shorten World desde el panel de diagnóstico
     function updateShortenWorldKeyFromInput(val) {
       const clean = String(val || '').trim();
       SHORTEN_WORLD_CONFIG.apiKey = clean;
       try {
-        if (clean) {
-          localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, clean);
-        } else {
-          localStorage.removeItem(SHORTEN_WORLD_KEY_STORAGE);
-        }
+        if (clean) localStorage.setItem(SHORTEN_WORLD_KEY_STORAGE, clean);
+        else localStorage.removeItem(SHORTEN_WORLD_KEY_STORAGE);
       } catch (e) {}
       refreshLinkPreviewOnly();
     }
 
-    // Restaura la clave predeterminada de Shorten World
     function resetDefaultShortenWorldKey() {
       SHORTEN_WORLD_CONFIG.apiKey = DEFAULT_SHORTEN_WORLD_API_KEY;
       try {
@@ -2282,21 +2346,24 @@
       showToast('Clave API de Shorten World restaurada');
     }
 
-    // Extrae una URL corta válida desde distintas formas de respuesta JSON de Shorten World
-    function extractShortUrlFromShortenWorldResponse(data) {
-      if (!data || typeof data !== 'object') return null;
+    // Extrae URL corta válida desde distintas respuestas JSON de servicios acortadores
+    function extractShortUrlFromResponse(data) {
+      if (!data) return null;
+      if (typeof data === 'string' && /^https?:\/\/\S+/i.test(data.trim())) {
+        return data.trim();
+      }
+      if (typeof data !== 'object') return null;
       const candidates = [
         data.shortUrl,
         data.short_url,
+        data.shorturl,
         data.url,
         data.link,
-        data.destination,
         data.data && data.data.shortUrl,
         data.data && data.data.short_url,
         data.data && data.data.url,
         data.data && data.data.link,
         data.link && data.link.shortUrl,
-        data.link && data.link.short_url,
         data.link && data.link.url
       ];
       for (let i = 0; i < candidates.length; i++) {
@@ -2308,84 +2375,82 @@
       return null;
     }
 
-    // Llama a Shorten World REST API v1 con payload { destination: targetUrl } y fallback limpio
-    async function shortenUrlWithShortenWorld(targetUrl) {
+    // Acorta la URL usando Shorten World REST API v1 y, si falla por red/CORS, intenta is.gd/TinyURL o fallback directo #v=...
+    async function shortenUrlWithFallbacks(targetUrl) {
       const cleanTarget = String(targetUrl || '').trim();
       if (!cleanTarget) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: 'URL de destino vacía; se usa enlace directo (#v=...).'
-        };
-      }
-
-      if (cleanTarget.length > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: `La URL tiene ${cleanTarget.length} caracteres (> ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength}). Fallback limpio al enlace directo (#v=...).`
-        };
+        return { ok: false, shortUrl: null, provider: 'direct', reason: 'URL vacía; usando enlace directo (#v=...).' };
       }
 
       const apiKey = String(SHORTEN_WORLD_CONFIG.apiKey || '').trim();
-      if (!apiKey) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: 'Clave API de Shorten World vacía; usando fallback al enlace directo (#v=...).'
-        };
-      }
-
-      try {
-        const response = await fetch(SHORTEN_WORLD_CONFIG.apiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`,
-            'x-api-key': apiKey
-          },
-          body: JSON.stringify({ destination: cleanTarget })
-        });
-
-        if (!response.ok) {
-          return {
-            ok: false,
-            shortUrl: null,
-            reason: `Shorten World respondió HTTP ${response.status}. Fallback limpio al enlace directo (#v=...).`
-          };
-        }
-
-        let payload = null;
+      if (apiKey) {
         try {
-          payload = await response.json();
-        } catch (parseErr) {
-          payload = null;
-        }
+          const response = await fetch(SHORTEN_WORLD_CONFIG.apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`,
+              'x-api-key': apiKey
+            },
+            body: JSON.stringify({ destination: cleanTarget })
+          });
 
-        const shortLink = extractShortUrlFromShortenWorldResponse(payload);
-        if (shortLink) {
-          return {
-            ok: true,
-            shortUrl: shortLink,
-            reason: 'Enlace acortado exitosamente con Shorten World REST API v1.'
-          };
-        }
-
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: 'Shorten World no devolvió una URL corta válida en este entorno; usando enlace directo (#v=...).'
-        };
-      } catch (err) {
-        return {
-          ok: false,
-          shortUrl: null,
-          reason: `Sin conexión o bloqueo CORS en este entorno (${err && err.message ? err.message : 'red'}). Fallback limpio al enlace directo (#v=...).`
-        };
+          if (response.ok) {
+            const payload = await response.json().catch(() => null);
+            const shortLink = extractShortUrlFromResponse(payload);
+            if (shortLink) {
+              return {
+                ok: true,
+                shortUrl: shortLink,
+                provider: 'Shorten World',
+                reason: 'Enlace acortado con Shorten World REST API v1 (con todos los productos y logo incluidos).'
+              };
+            }
+          }
+        } catch (err) {}
       }
+
+      // Segundo intento: TinyURL API pública (como se ve en el video con tinyurl.com)
+      try {
+        const tinyRes = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(cleanTarget)}`);
+        if (tinyRes.ok) {
+          const tinyText = (await tinyRes.text()).trim();
+          if (/^https?:\/\/tinyurl\.com\/\S+/i.test(tinyText)) {
+            return {
+              ok: true,
+              shortUrl: tinyText,
+              provider: 'TinyURL',
+              reason: 'Enlace acortado vía TinyURL con el catálogo completo sincronizado.'
+            };
+          }
+        }
+      } catch (err) {}
+
+      // Tercer intento: is.gd JSON API
+      try {
+        const isgdRes = await fetch(`https://is.gd/create.php?format=json&url=${encodeURIComponent(cleanTarget)}`);
+        if (isgdRes.ok) {
+          const isgdJson = await isgdRes.json().catch(() => null);
+          const isgdLink = extractShortUrlFromResponse(isgdJson);
+          if (isgdLink) {
+            return {
+              ok: true,
+              shortUrl: isgdLink,
+              provider: 'is.gd',
+              reason: 'Enlace acortado vía is.gd con el catálogo completo sincronizado.'
+            };
+          }
+        }
+      } catch (err) {}
+
+      return {
+        ok: false,
+        shortUrl: null,
+        provider: 'direct',
+        reason: 'Acortador bloqueado por CORS/red en vista local; se usa el enlace directo completo (#v=...) que funciona 100% en móvil y WhatsApp.'
+      };
     }
 
-    // Obtiene la configuración extendida del catálogo con valores por defecto
     function getCatalogSettings() {
       return {
         ...DEFAULT_SETTINGS,
@@ -2393,7 +2458,6 @@
       };
     }
 
-    // Normaliza cualquier estado cargado para garantizar estructura y precios consistentes
     function normalizeLoadedState(rawObj) {
       const merged = {
         ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
@@ -2423,7 +2487,6 @@
       return merged;
     }
 
-    // Refresca los íconos Lucide de forma segura
     function refreshIcons() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -2432,13 +2495,11 @@
       } catch (err) {}
     }
 
-    // Devuelve la configuración del plan activo del usuario
     function getUserPlan() {
       const planId = currentUser && currentUser.plan && PLAN_CONFIGS[currentUser.plan] ? currentUser.plan : 'free';
       return PLAN_CONFIGS[planId];
     }
 
-    // Valida si el plan actual permite una acción o abre el modal de mejora
     function checkPlanPermission(feature) {
       if (!currentUser || isViewingSharedLink) return false;
       const plan = getUserPlan();
@@ -2469,26 +2530,21 @@
       return true;
     }
 
-    // Abre el modal de selección y activación de plan
     function openPlanUpgradeModal(planId = 'pro', reasonText = '') {
       if (!currentUser || isViewingSharedLink) return;
       selectedUpgradePlanId = PLAN_CONFIGS[planId] ? planId : 'pro';
       const sub = document.getElementById('upgrade-modal-subtitle');
-      if (sub) {
-        sub.textContent = reasonText || 'Selecciona un plan y confirma tu pago para activar sus beneficios.';
-      }
+      if (sub) sub.textContent = reasonText || 'Selecciona un plan y confirma tu pago para activar sus beneficios.';
       selectUpgradePlan(selectedUpgradePlanId);
       document.getElementById('upgrade-error-msg').classList.add('hidden');
       document.getElementById('plan-upgrade-modal').classList.remove('hidden');
       refreshIcons();
     }
 
-    // Cierra el modal de planes
     function closePlanUpgradeModal() {
       document.getElementById('plan-upgrade-modal').classList.add('hidden');
     }
 
-    // Resalta el plan seleccionado en el modal de planes
     function selectUpgradePlan(planId) {
       if (!PLAN_CONFIGS[planId]) return;
       selectedUpgradePlanId = planId;
@@ -2515,7 +2571,6 @@
       }
     }
 
-    // Confirma el pago y actualiza el plan del usuario
     function confirmPlanPayment(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -2540,35 +2595,27 @@
       showToast(`¡${PLAN_CONFIGS[selectedUpgradePlanId].name} activado correctamente!`);
     }
 
-    // Abre el modal de confirmación para eliminar cuenta y cancelar suscripción
     function openDeleteAccountModal() {
       if (!currentUser) return;
       const plan = getUserPlan();
       const infoEl = document.getElementById('delete-account-plan-info');
-      if (infoEl) {
-        infoEl.textContent = `Cuenta: ${currentUser.identifier} • ${plan.name} (${plan.priceLabel})`;
-      }
+      if (infoEl) infoEl.textContent = `Cuenta: ${currentUser.identifier} • ${plan.name} (${plan.priceLabel})`;
       document.getElementById('delete-account-modal').classList.remove('hidden');
       refreshIcons();
     }
 
-    // Cierra el modal de eliminar cuenta
     function closeDeleteAccountModal() {
       document.getElementById('delete-account-modal').classList.add('hidden');
     }
 
-    // Elimina la cuenta, cancela la suscripción, limpia la sesión y vuelve al estado sin sesión
     function confirmDeleteAccountAndSubscription() {
       const targetEmail = (currentUser && currentUser.identifier ? currentUser.identifier : '').toLowerCase();
       if (targetEmail) {
         const remainingUsers = getStoredUsers().filter(
           u => (u.identifier || '').toLowerCase() !== targetEmail
         );
-        try {
-          localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(remainingUsers));
-        } catch (err) {}
+        try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(remainingUsers)); } catch (err) {}
       }
-
       currentUser = null;
       isEditMode = false;
       pendingAuthAction = null;
@@ -2577,39 +2624,28 @@
       closeDrawer();
       renderAll();
       showToast('Cuenta eliminada y suscripción cancelada');
-
-      if (!isViewingSharedLink) {
-        openAuthModal('register', true, 'acceso');
-      }
+      if (!isViewingSharedLink) openAuthModal('register', true, 'acceso');
     }
 
-    // Selecciona un plan desde la guía y desplaza al formulario de registro
     function selectPlanAndScroll(planId) {
       selectedPlanForRegister = PLAN_CONFIGS[planId] ? planId : 'free';
       switchAuthTab('register');
       const badge = document.getElementById('selected-plan-badge');
-      if (badge) {
-        badge.textContent = PLAN_CONFIGS[selectedPlanForRegister].name;
-      }
+      if (badge) badge.textContent = PLAN_CONFIGS[selectedPlanForRegister].name;
       scrollToAuthSection('sec-acceso');
     }
 
-    // Desplaza suavemente a una sección del portal
     function scrollToAuthSection(sectionId) {
       const el = document.getElementById(sectionId);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // Desplaza suavemente al apartado visual de diagnóstico y actualiza el preview
     function scrollToDiagnosticsPanel() {
       const el = document.getElementById('link-diagnostics-section');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
       refreshLinkPreviewOnly();
     }
 
-    // Envía una consulta de contacto por WhatsApp
     function sendContactMessage(e) {
       e.preventDefault();
       const name = (document.getElementById('contact-name').value || '').trim();
@@ -2621,7 +2657,6 @@
       showToast('Redirigiendo tu consulta a WhatsApp...');
     }
 
-    // Obtiene la moneda activa
     function getActiveCurrencyConfig() {
       const code = appState && appState.currencyCode && CURRENCY_CONFIGS[appState.currencyCode]
         ? appState.currencyCode
@@ -2629,7 +2664,6 @@
       return CURRENCY_CONFIGS[code];
     }
 
-    // Extrae un número desde un precio formateado
     function parseRawNumberFromFormattedPrice(priceStr) {
       if (typeof priceStr === 'number' && !Number.isNaN(priceStr)) return priceStr;
       if (!priceStr) return 0;
@@ -2649,7 +2683,6 @@
       return parseFloat(cleaned.replace(/[.,]/g, '')) || 0;
     }
 
-    // Agrupa miles con puntos y decimales con coma
     function formatGroupedNumber(num, decimals = 0) {
       const safeNum = Number.isFinite(num) && num >= 0 ? num : 0;
       const fixed = safeNum.toFixed(decimals);
@@ -2658,7 +2691,6 @@
       return decimals > 0 && parts[1] ? `${groupedInt},${parts[1]}` : groupedInt;
     }
 
-    // Convierte un monto en COP y le aplica moneda y formato configurado
     function formatPriceForCurrency(amountCOP, currencyCode, customSettings = null) {
       const cfg = CURRENCY_CONFIGS[currencyCode] || CURRENCY_CONFIGS.COP;
       const settingsObj = customSettings || getCatalogSettings();
@@ -2666,16 +2698,11 @@
       const formatted = formatGroupedNumber(converted, cfg.decimals);
       const fmt = settingsObj.priceFormat || 'symbol-code';
 
-      if (fmt === 'symbol-only') {
-        return `${cfg.symbol}${formatted}`;
-      }
-      if (fmt === 'code-symbol') {
-        return `${cfg.code} ${cfg.symbol}${formatted}`;
-      }
+      if (fmt === 'symbol-only') return `${cfg.symbol}${formatted}`;
+      if (fmt === 'code-symbol') return `${cfg.code} ${cfg.symbol}${formatted}`;
       return `${cfg.prefix}${formatted}${cfg.suffix}`;
     }
 
-    // Calcula el precio unitario en COP tras descuento general y descuento al mayor
     function getEffectiveUnitPriceCOP(product, qty = 1) {
       const s = getCatalogSettings();
       const baseCOP = typeof product.priceCOP === 'number' && !Number.isNaN(product.priceCOP)
@@ -2696,8 +2723,11 @@
       return unitCOP;
     }
 
-    // Codifica el catálogo en el hash de la URL (#v=...) de forma compacta
-    function encodeCatalogToHash(stateObj) {
+    // =========================================================================
+    // CODIFICACIÓN Y DECODIFICACIÓN COMPLETA DEL ENLACE COMPARTIBLE (#v=...)
+    // Garantiza que SIEMPRE viajen: empresa logueada, portada, secciones y productos
+    // =========================================================================
+    function encodeStateToBase64Url(stateObj, stripHeavyDataUrls = false) {
       const categories = Array.isArray(stateObj.categories) ? stateObj.categories : [];
       const catIndexMap = new Map();
 
@@ -2714,7 +2744,10 @@
       const compactProds = (stateObj.products || []).map(prod => {
         const val = Math.round(Number(prod.priceCOP) || parseRawNumberFromFormattedPrice(prod.price) || 0);
         const cIdx = typeof catIndexMap.get(prod.categoryId) === 'number' ? catIndexMap.get(prod.categoryId) : 0;
-        const img = (prod.image || '').trim();
+        let img = (prod.image || '').trim();
+        if (stripHeavyDataUrls && img.startsWith('data:image/') && !img.startsWith('data:image/svg+xml') && img.length > 1400) {
+          img = '';
+        }
         const desc = (prod.description || '').trim();
         const arr = [prod.name, val, cIdx];
         if (desc || img) arr.push(desc);
@@ -2722,30 +2755,37 @@
         return arr;
       });
 
+      const activeStoreName =
+        (stateObj.company && stateObj.company.name && stateObj.company.name.trim()) ||
+        (currentUser && currentUser.name && currentUser.name.trim()) ||
+        'Tienda';
+
       const company = [
-        stateObj.company?.name || 'Tienda',
+        activeStoreName,
         stateObj.company?.whatsapp || '',
         stateObj.company?.location || '',
         stateObj.company?.hours || '',
         stateObj.company?.description || ''
       ];
 
-      const hImg = (stateObj.company?.heroImage || '').trim();
-      const heroMeta = [
-        stateObj.company?.heroTitle || stateObj.company?.name || '',
-        stateObj.company?.heroSubtitle || '',
-        hImg
+      let hImg = (stateObj.company?.heroImage || '').trim();
+      if (stripHeavyDataUrls && hImg.startsWith('data:image/') && !hImg.startsWith('data:image/svg+xml') && hImg.length > 2600) {
+        hImg = buildMonogramSvgDataUrl(activeStoreName, 'classic', stateObj.brandColor || '#0f172a');
+      }
+
+      const heroMeta = [];
+      heroMeta[0] = (stateObj.company?.heroTitle || '').trim() || `Catálogo Oficial de ${activeStoreName}`;
+      heroMeta[1] = (stateObj.company?.heroSubtitle || '').trim();
+      if (hImg) {
+        heroMeta[2] = hImg;
+      }
+
+      const themeMeta = [
+        stateObj.currencyCode || 'COP',
+        stateObj.brandColor || DEFAULT_DATA.brandColor
       ];
 
-      const themeMeta = [];
-      const cur = stateObj.currencyCode && stateObj.currencyCode !== 'COP' ? stateObj.currencyCode : '';
-      const brand = stateObj.brandColor && stateObj.brandColor !== DEFAULT_DATA.brandColor ? stateObj.brandColor : '';
-      if (cur || brand) themeMeta.push(cur);
-      if (brand) themeMeta.push(brand);
-
-      const compact = [company, compactCats, compactProds, heroMeta];
-      if (themeMeta.length) compact.push(themeMeta);
-
+      const compact = [company, compactCats, compactProds, heroMeta, themeMeta];
       const json = JSON.stringify(compact);
       const bytes = new TextEncoder().encode(json);
       let bin = '';
@@ -2753,10 +2793,20 @@
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
-    // Decodifica un catálogo desde el hash o parámetro v/cat de la URL
+    function encodeCatalogToHash(stateObj) {
+      let encoded = encodeStateToBase64Url(stateObj, false);
+      // Si el hash supera ~4200 chars (límite seguro en acortadores y WhatsApp móvil),
+      // recorta solo las dataURL de productos muy pesadas manteniendo TODOS los productos, precios, secciones y logo.
+      if (encoded.length > 4200) {
+        encoded = encodeStateToBase64Url(stateObj, true);
+      }
+      return encoded;
+    }
+
+    // Decodifica el catálogo desde #v=..., #cat=... o ?v=...
     function decodeCatalogFromHash() {
       try {
-        const token = getSharedPayloadToken();
+        const token = extractSharedTokenFromLocation();
         if (!token) return null;
         let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
         while (b64.length % 4) b64 += '=';
@@ -2771,8 +2821,6 @@
         const brandColor = themeArr[1] || DEFAULT_DATA.brandColor;
         const currencyCode = CURRENCY_CONFIGS[themeArr[0]] ? themeArr[0] : 'COP';
         const storeName = compArr[0] || 'Tienda Online';
-        const rawDesc = (compArr[4] || '').trim();
-        const cleanDesc = rawDesc === DEFAULT_DATA.company.description ? '' : rawDesc;
 
         const categories = Array.isArray(catsArr)
           ? catsArr.map((cat, idx) => ({
@@ -2815,13 +2863,13 @@
           settings: { ...DEFAULT_SETTINGS },
           company: {
             name: storeName,
-            heroTitle: heroArr[0] || storeName,
+            heroTitle: heroArr[0] || `Catálogo Oficial de ${storeName}`,
             heroSubtitle: heroArr[1] || 'Explora nuestros productos disponibles y haz tu pedido directo por WhatsApp.',
             heroImage: heroArr[2] || '',
-            description: cleanDesc,
+            description: compArr[4] || `Catálogo oficial de ${storeName}. Haz tu pedido directo por WhatsApp.`,
             whatsapp: compArr[1] || '',
-            location: compArr[2] || '',
-            hours: compArr[3] || ''
+            location: compArr[2] || 'Envíos nacionales • Retiro en tienda',
+            hours: compArr[3] || 'Atención directa por WhatsApp'
           },
           categories,
           products
@@ -2831,7 +2879,6 @@
       }
     }
 
-    // Carga el estado inicial del catálogo desde hash o localStorage
     function loadState() {
       isViewingSharedLink = hasSharedHashInUrl();
       if (isViewingSharedLink) {
@@ -2854,7 +2901,6 @@
       }
     }
 
-    // Guarda el estado en localStorage si no está en enlace compartido
     function saveState() {
       if (isViewingSharedLink) return;
       try {
@@ -2865,7 +2911,6 @@
       }
     }
 
-    // Carga la sesión del usuario desde localStorage
     function loadSession() {
       if (isViewingSharedLink) return null;
       try {
@@ -2882,18 +2927,13 @@
       }
     }
 
-    // Guarda o limpia la sesión del usuario
     function saveSession(user) {
       try {
-        if (user) {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
-        } else {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-        }
+        if (user) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_SESSION_KEY);
       } catch (e) {}
     }
 
-    // Obtiene los usuarios almacenados en localStorage
     function getStoredUsers() {
       try {
         const raw = localStorage.getItem(AUTH_USERS_KEY);
@@ -2904,7 +2944,6 @@
       }
     }
 
-    // Requiere sesión iniciada para ejecutar una acción de edición
     function requireAuth(callback) {
       if (isViewingSharedLink) return false;
       if (currentUser) {
@@ -2916,7 +2955,6 @@
       return false;
     }
 
-    // Abre el modal de acceso/registro/planes/contacto
     function openAuthModal(tab = 'register', isInitialEntry = false, sectionId = 'acceso') {
       switchAuthTab(tab);
       const badge = document.getElementById('selected-plan-badge');
@@ -2929,7 +2967,6 @@
       }
     }
 
-    // Cierra el modal de acceso
     function closeAuthModal() {
       const modal = document.getElementById('auth-modal');
       if (modal) modal.classList.add('hidden');
@@ -2939,14 +2976,12 @@
       if (regErr) regErr.classList.add('hidden');
     }
 
-    // Cierra el modal de acceso para explorar el catálogo demo
     function dismissAuthModalToDemo() {
       pendingAuthAction = null;
       closeAuthModal();
-      showToast('Explora el catálogo de ejemplo o abre "Crear cuenta / Entrar" cuando quieras');
+      showToast('Explora el catálogo o abre "Crear cuenta / Entrar" cuando quieras');
     }
 
-    // Alterna entre pestañas de registro e inicio de sesión
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('login-form');
       const regForm = document.getElementById('register-form');
@@ -2967,7 +3002,6 @@
       }
     }
 
-    // Inicia sesión con correo y clave
     function handleLogin(e) {
       e.preventDefault();
       const identifier = (document.getElementById('login-identifier').value || '').trim().toLowerCase();
@@ -2989,6 +3023,14 @@
       currentUser = { name: matched.name, identifier: matched.identifier, plan };
       isEditMode = true;
       saveSession(currentUser);
+
+      // Asegura que el nombre de empresa de la sesión quede sincronizado si aún tenía el nombre demo
+      if (!appState.company || !appState.company.name || appState.company.name.includes('(Demo)')) {
+        appState.company.name = matched.name;
+        appState.company.heroTitle = `Catálogo Oficial de ${matched.name}`;
+        saveState();
+      }
+
       closeAuthModal();
       renderAll();
       showToast(`Bienvenido de nuevo, ${currentUser.name} (${PLAN_CONFIGS[plan].name})`);
@@ -3000,7 +3042,6 @@
       }
     }
 
-    // Registra una nueva cuenta de tienda
     function handleRegister(e) {
       e.preventDefault();
       const companyName = (document.getElementById('reg-name').value || '').trim();
@@ -3031,9 +3072,7 @@
       const desiredPlan = selectedPlanForRegister || 'free';
       const users = getStoredUsers().filter(u => (u.identifier || '').toLowerCase() !== email);
       users.push({ name: companyName, identifier: email, password, plan: 'free' });
-      try {
-        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-      } catch (err) {}
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (err) {}
 
       if (startClean) {
         const brandCol = appState.brandColor || '#e11d48';
@@ -3050,7 +3089,8 @@
         name: companyName,
         whatsapp: whatsapp || appState.company.whatsapp,
         heroTitle: `Catálogo Oficial de ${companyName}`,
-        heroSubtitle: 'Explora nuestros productos disponibles y haz tu pedido directo por WhatsApp.'
+        heroSubtitle: 'Explora nuestros productos disponibles y haz tu pedido directo por WhatsApp.',
+        description: `Tienda oficial de ${companyName}. Consulta disponibilidad y haz tu pedido directo por WhatsApp.`
       };
       saveState();
 
@@ -3063,7 +3103,7 @@
       if (desiredPlan !== 'free') {
         openPlanUpgradeModal(desiredPlan, `Cuenta creada en Plan Gratis. Completa el pago de ${PLAN_CONFIGS[desiredPlan].name} para activar sus funciones.`);
       } else {
-        showToast(`¡Listo! Cuenta creada con Plan Gratis para "${companyName}"`);
+        showToast(`¡Listo! Cuenta creada para "${companyName}"`);
       }
 
       if (pendingAuthAction) {
@@ -3073,7 +3113,6 @@
       }
     }
 
-    // Cierra la sesión actual
     function logoutAdmin() {
       currentUser = null;
       isEditMode = false;
@@ -3081,16 +3120,37 @@
       closeDrawer();
       renderAll();
       showToast('Sesión cerrada');
-      if (!isViewingSharedLink) {
-        openAuthModal('login', false, 'acceso');
-      }
+      if (!isViewingSharedLink) openAuthModal('login', false, 'acceso');
     }
 
-    // Sincroniza la visibilidad de controles según sesión, plan, configuración y vista compartida
+    // Simula abrir el enlace compartido (#v=...) en la misma ventana para comprobar cómo se verá en el teléfono
+    function previewSharedClientViewInApp() {
+      const encoded = encodeCatalogToHash(appState);
+      isSimulatedSharedPreview = true;
+      window.location.hash = `v=${encoded}`;
+    }
+
+    // Regresa de la simulación de enlace compartido al modo edición del propietario
+    function exitSharedLinkPreview() {
+      isSimulatedSharedPreview = false;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      isViewingSharedLink = false;
+      appState = loadState();
+      currentUser = loadSession();
+      isEditMode = Boolean(currentUser);
+      activeCategoryId = 'all';
+      renderAll();
+      showToast('De vuelta en tu panel de edición');
+    }
+
     function updateAuthUI() {
       document.body.classList.toggle('client-shared-view', Boolean(isViewingSharedLink));
-      const settings = getCatalogSettings();
+      const exitBar = document.getElementById('shared-preview-exit-bar');
+      if (exitBar) {
+        exitBar.classList.toggle('hidden', !isViewingSharedLink);
+      }
 
+      const settings = getCatalogSettings();
       const authBox = document.getElementById('drawer-auth-box');
       const loggedOut = document.getElementById('drawer-logged-out-view');
       const loggedIn = document.getElementById('drawer-logged-in-view');
@@ -3109,9 +3169,7 @@
       const cartBall = document.getElementById('floating-cart-ball');
       const waFloatBtn = document.getElementById('floating-whatsapp-btn');
 
-      if (cartBall) {
-        cartBall.classList.toggle('hidden', !settings.showCart);
-      }
+      if (cartBall) cartBall.classList.toggle('hidden', !settings.showCart);
 
       if (waFloatBtn) {
         const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
@@ -3121,9 +3179,9 @@
       }
 
       if (isViewingSharedLink) {
-        if (authBox) authBox.classList.remove('hidden');
-        if (loggedOut) loggedOut.classList.toggle('hidden', Boolean(currentUser));
-        if (loggedIn) loggedIn.classList.toggle('hidden', !currentUser);
+        if (authBox) authBox.classList.add('hidden');
+        if (loggedOut) loggedOut.classList.add('hidden');
+        if (loggedIn) loggedIn.classList.add('hidden');
         if (adminActions) adminActions.classList.add('hidden');
         if (shareSection) shareSection.classList.add('hidden');
         if (colorSection) colorSection.classList.add('hidden');
@@ -3201,7 +3259,6 @@
       }
     }
 
-    // Aplica variables CSS de marca, fondo y texto
     function applyBrandTheme() {
       document.documentElement.style.setProperty('--brand-color', appState.brandColor || '#e11d48');
       document.documentElement.style.setProperty('--brand-color-light', appState.brandColorLight || '#fff1f2');
@@ -3220,7 +3277,6 @@
       if (sectionTextPicker) sectionTextPicker.value = appState.sectionTextColor || '#0f172a';
     }
 
-    // Convierte color HEX a RGBA
     function hexToRgba(hex, alpha) {
       const clean = String(hex || '').replace('#', '');
       if (clean.length !== 6) return `rgba(225, 29, 72, ${alpha})`;
@@ -3230,13 +3286,11 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // Cambia el color principal desde selector personalizado
     function changeCustomBrandColor(hex) {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('customColors')) return;
       changeBrandColor(hex, hexToRgba(hex, 0.12), hex);
     }
 
-    // Actualiza colores de página, tarjetas o texto
     function changePageColors(pageBg, sectionBg, sectionText) {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('customColors')) return;
       if (pageBg) appState.pageBgColor = pageBg;
@@ -3247,7 +3301,6 @@
       renderProducts();
     }
 
-    // Restaura los colores por defecto
     function resetThemeColors() {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('customColors')) return;
       appState.brandColor = DEFAULT_DATA.brandColor;
@@ -3263,7 +3316,6 @@
       showToast('Colores restaurados');
     }
 
-    // Cambia la paleta principal de marca
     function changeBrandColor(primary, light, dark) {
       if (!currentUser || isViewingSharedLink || !checkPlanPermission('customColors')) return;
       appState.brandColor = primary;
@@ -3276,19 +3328,20 @@
       showToast('Color principal actualizado');
     }
 
-    // Ajusta proporciones y encuadre de la imagen de portada
+    // Ajusta el marco de portada para que luzca como emblema/tarjeta elegante centrada con reflejo suave
     function syncHeroImageFit() {
       const section = document.getElementById('inicio');
+      const stage = document.getElementById('hero-image-stage');
+      const wrapper = document.getElementById('hero-emblem-wrapper');
       const img = document.getElementById('hero-bg-image');
       const blurBg = document.getElementById('hero-bg-blur');
-      if (!section || !img || img.classList.contains('hidden')) return;
+      if (!section || !img || !stage || stage.classList.contains('hidden')) return;
 
-      const natW = img.naturalWidth || 0;
-      const natH = img.naturalHeight || 0;
-      const isSquareOrPortrait = natW > 0 && natH > 0 && (natW / natH) < 1.25;
+      const natW = img.naturalWidth || 240;
+      const natH = img.naturalHeight || 240;
+      const isSquareOrPortrait = (natW / natH) < 1.35;
 
-      section.className = 'relative w-full overflow-hidden bg-transparent flex items-center justify-center';
-      section.style.backgroundColor = 'transparent';
+      section.className = 'relative w-full overflow-hidden bg-gradient-to-b from-slate-100 via-white to-slate-50 flex items-center justify-center border-b border-slate-200/70';
 
       if (blurBg && img.currentSrc) {
         blurBg.style.backgroundImage = `url("${img.currentSrc.replace(/"/g, '%22')}")`;
@@ -3296,63 +3349,25 @@
       }
 
       if (isSquareOrPortrait) {
-        img.className = 'w-full h-[220px] sm:h-[280px] md:h-[320px] object-contain p-3 sm:p-4 select-none relative z-10 bg-transparent';
+        if (wrapper) wrapper.className = 'hero-emblem-card w-44 h-44 sm:w-52 sm:h-52 p-3 flex items-center justify-center overflow-hidden';
+        img.className = 'w-full h-full object-contain select-none';
       } else {
-        img.className = 'w-full h-[210px] sm:h-[270px] md:h-[310px] object-cover object-center select-none relative z-10 bg-transparent';
+        if (wrapper) wrapper.className = 'hero-emblem-card w-full max-w-3xl h-44 sm:h-60 overflow-hidden flex items-center justify-center';
+        img.className = 'w-full h-full object-cover object-center select-none';
       }
-      img.style.width = '100%';
     }
 
-    // Oculta la imagen de portada si falla su carga y restaura el contenido por defecto
+    // Si falla la URL de portada, reemplaza automáticamente por el monograma limpio de la empresa (nunca muestra error roto)
     function handleHeroImageError() {
-      const section = document.getElementById('inicio');
+      const c = appState.company || DEFAULT_DATA.company;
+      const fallbackMonogram = buildMonogramSvgDataUrl(c.name || 'Tienda', 'classic', appState.brandColor || '#0f172a');
       const img = document.getElementById('hero-bg-image');
-      const blurBg = document.getElementById('hero-bg-blur');
-      const overlay = document.getElementById('hero-overlay');
-      const defaultContent = document.getElementById('hero-default-content');
-      const hadAttemptedSrc = Boolean(img && img.getAttribute('src'));
-      if (section) {
-        section.style.backgroundColor = '';
-        section.className = 'relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white min-h-[260px] sm:min-h-[340px] flex items-center justify-center';
-      }
-      if (img) {
-        img.classList.add('hidden');
-        img.removeAttribute('src');
-      }
-      if (blurBg) {
-        blurBg.classList.add('hidden');
-        blurBg.style.backgroundImage = '';
-      }
-      if (overlay) {
-        overlay.className = 'absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/45 transition-opacity';
-        overlay.classList.remove('hidden');
-      }
-      if (defaultContent) defaultContent.classList.remove('hidden');
-      if (hadAttemptedSrc) {
-        showToast('No se pudo cargar la imagen de portada; intenta con otra URL o sube una foto');
+      if (img && img.src !== fallbackMonogram) {
+        img.src = fallbackMonogram;
+        syncHeroImageFit();
       }
     }
 
-    // Actualiza el favicon de la pestaña y el título según la tienda activa
-    function updatePageFaviconAndTitle(storeName, heroSrc, brandColor) {
-      const cleanName = (storeName || 'Catálogo Digital').trim();
-      document.title = `${cleanName} — Catálogo Digital`;
-      const faviconEl = document.getElementById('dynamic-favicon');
-      if (!faviconEl) return;
-
-      if (heroSrc && (heroSrc.startsWith('data:image/') || /^https?:\/\//i.test(heroSrc))) {
-        faviconEl.type = heroSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
-        faviconEl.href = heroSrc;
-        return;
-      }
-
-      const bg = encodeURIComponent(brandColor || '#e11d48');
-      const initial = encodeURIComponent((cleanName.charAt(0) || 'C').toUpperCase());
-      faviconEl.type = 'image/svg+xml';
-      faviconEl.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='${bg}'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3E${initial}%3C/text%3E%3C/svg%3E`;
-    }
-
-    // Renderiza portada, insignias de promoción/mayorista, enlaces sociales y datos de empresa
     function renderCompanyAndHero() {
       const c = appState.company || DEFAULT_DATA.company;
       const s = getCatalogSettings();
@@ -3362,8 +3377,32 @@
         if (el) el.textContent = value;
       };
 
+      updateDynamicFavicon();
+
       const heroSrc = (c.heroImage || '').trim();
-      updatePageFaviconAndTitle(c.name, heroSrc, appState.brandColor);
+
+      const headerBadge = document.getElementById('header-logo-badge');
+      const companyAvatar = document.getElementById('company-avatar');
+      if (headerBadge) {
+        if (heroSrc) {
+          headerBadge.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="${escapeHtml(c.name || 'Logo')}" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" class="w-full h-full object-cover bg-white" />`;
+        } else {
+          headerBadge.textContent = initial;
+        }
+      }
+      if (companyAvatar) {
+        if (heroSrc) {
+          companyAvatar.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="${escapeHtml(c.name || 'Logo')}" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" class="w-full h-full object-cover bg-white" />`;
+        } else {
+          companyAvatar.textContent = initial;
+        }
+      }
+
+      setText('header-store-name', c.name || 'Mi Tienda');
+      setText('company-name', c.name || 'Mi Tienda');
+      setText('company-description', c.description || '');
+      setText('company-whatsapp', c.whatsapp || '');
+      setText('company-location', c.location || '');
       setText('company-hours', c.hours || '');
 
       setText('hero-display-title', c.heroTitle || c.name || 'Catálogo Digital');
@@ -3423,20 +3462,19 @@
       }
 
       const pill = document.getElementById('hero-platform-pill');
-      if (pill) {
-        pill.classList.toggle('hidden', isViewingSharedLink || Boolean(currentUser));
-      }
+      if (pill) pill.classList.toggle('hidden', isViewingSharedLink || Boolean(currentUser));
 
       const heroSection = document.getElementById('inicio');
+      const heroStage = document.getElementById('hero-image-stage');
       const heroImg = document.getElementById('hero-bg-image');
       const heroBlur = document.getElementById('hero-bg-blur');
       const heroOverlay = document.getElementById('hero-overlay');
       const heroDefaultContent = document.getElementById('hero-default-content');
 
-      if (heroImg) {
+      if (heroImg && heroStage) {
         if (heroSrc) {
           heroImg.src = heroSrc;
-          heroImg.classList.remove('hidden');
+          heroStage.classList.remove('hidden');
           if (heroOverlay) heroOverlay.classList.add('hidden');
           if (heroDefaultContent) heroDefaultContent.classList.add('hidden');
           if (heroBlur) {
@@ -3446,10 +3484,9 @@
           syncHeroImageFit();
         } else {
           if (heroSection) {
-            heroSection.style.backgroundColor = '';
             heroSection.className = 'relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white min-h-[260px] sm:min-h-[340px] flex items-center justify-center';
           }
-          heroImg.classList.add('hidden');
+          heroStage.classList.add('hidden');
           heroImg.removeAttribute('src');
           if (heroBlur) {
             heroBlur.classList.add('hidden');
@@ -3480,18 +3517,14 @@
       }
     }
 
-    // Muestra u oculta la ficha de información de empresa
     function toggleCompanySection(forceState) {
       const section = document.getElementById('datos-empresa');
       if (!section) return;
       const show = typeof forceState === 'boolean' ? forceState : section.classList.contains('hidden');
       section.classList.toggle('hidden', !show);
-      if (show) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (show) section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // Abre o cierra el panel desplegable de selección de moneda
     function toggleCurrencyCountryPanel() {
       const panel = document.getElementById('currency-country-panel');
       const btn = document.getElementById('toggle-currency-panel-btn');
@@ -3502,7 +3535,6 @@
       if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
     }
 
-    // Sincroniza el selector y nota de moneda activa
     function syncCurrencySelectorUI() {
       const cfg = getActiveCurrencyConfig();
       const sel = document.getElementById('currency-country-select');
@@ -3511,7 +3543,6 @@
       if (note) note.textContent = `Mostrando precios en ${cfg.label} (${cfg.code}).`;
     }
 
-    // Renderiza la barra horizontal de categorías
     function renderCategories() {
       const bar = document.getElementById('categories-bar');
       if (!bar) return;
@@ -3583,7 +3614,6 @@
       });
     }
 
-    // Comprime/optimiza automáticamente las imágenes subidas o pegadas a máx. 480px y calidad JPEG ~0.62
     function processImageFileToDataUrl(file, maxDim, quality, callback) {
       if (!file || !file.type.startsWith('image/')) {
         showToast('Selecciona un archivo de imagen válido');
@@ -3607,6 +3637,8 @@
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
           const compactDataUrl = canvas.toDataURL('image/jpeg', targetQuality);
           callback(compactDataUrl);
@@ -3617,16 +3649,14 @@
       reader.readAsDataURL(file);
     }
 
-    // Aplica imagen optimizada a la portada
     function applyHeroImageData(dataUrl) {
       const inputEl = document.getElementById('input-hero-image');
       const previewEl = document.getElementById('hero-preview-img');
       if (inputEl) inputEl.value = dataUrl;
       if (previewEl) previewEl.src = dataUrl || 'https://placehold.co/600x340/f1f5f9/64748b?text=Sin+Portada';
-      showToast('Portada optimizada (máx. 480px, JPEG ~0.62)');
+      showToast('Portada / logo listo y sincronizado');
     }
 
-    // Limpia la imagen de portada
     function clearHeroImage() {
       const inputEl = document.getElementById('input-hero-image');
       const previewEl = document.getElementById('hero-preview-img');
@@ -3637,7 +3667,6 @@
       showToast('Imagen de portada quitada');
     }
 
-    // Actualiza la vista previa de portada desde URL
     function updateHeroPreviewFromUrl(url) {
       const trimmed = (url || '').trim();
       const previewEl = document.getElementById('hero-preview-img');
@@ -3646,24 +3675,21 @@
       }
     }
 
-    // Maneja selección de archivo de portada
     function handleHeroImageUpload(ev) {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
-      processImageFileToDataUrl(f, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyHeroImageData);
+      processImageFileToDataUrl(f, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
       ev.target.value = '';
     }
 
-    // Aplica imagen optimizada a un producto
     function applyProductImageData(dataUrl) {
       document.getElementById('input-product-image').value = dataUrl;
       document.getElementById('product-preview-img').src = dataUrl || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
       const overlay = document.getElementById('product-image-delete-overlay');
       if (overlay) overlay.classList.add('hidden');
-      showToast('Foto optimizada (máx. 480px, JPEG ~0.62)');
+      showToast('Foto optimizada para enlace rápido');
     }
 
-    // Alterna la opción para eliminar la foto en la vista previa del producto
     function toggleProductImageDeleteOption(e) {
       e.stopPropagation();
       const currentVal = (document.getElementById('input-product-image').value || '').trim();
@@ -3672,7 +3698,6 @@
       if (overlay) overlay.classList.toggle('hidden');
     }
 
-    // Elimina la foto actual del formulario de producto
     function clearProductImage(e) {
       if (e) e.stopPropagation();
       document.getElementById('input-product-image').value = '';
@@ -3682,31 +3707,27 @@
       showToast('Foto eliminada');
     }
 
-    // Resalta zona al arrastrar archivo encima
     function handleDropzoneDragOver(e, zoneId) {
       e.preventDefault();
       const zone = document.getElementById(zoneId);
       if (zone) zone.classList.add('border-brand', 'bg-brand-soft/40');
     }
 
-    // Quita resaltado al salir de la zona de arrastre
     function handleDropzoneDragLeave(e, zoneId) {
       e.preventDefault();
       const zone = document.getElementById(zoneId);
       if (zone) zone.classList.remove('border-brand', 'bg-brand-soft/40');
     }
 
-    // Procesa imagen soltada en la portada
     function handleHeroImageDrop(e) {
       e.preventDefault();
       handleDropzoneDragLeave(e, 'hero-dropzone');
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) {
-        processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyHeroImageData);
+        processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
       }
     }
 
-    // Procesa imagen soltada en el producto
     function handleProductImageDrop(e) {
       e.preventDefault();
       handleDropzoneDragLeave(e, 'product-dropzone');
@@ -3716,7 +3737,6 @@
       }
     }
 
-    // Permite pegar imágenes con Ctrl+V dentro de los modales activos
     function handleGlobalPasteImage(e) {
       if (isViewingSharedLink) return;
       const productModalOpen = !document.getElementById('product-modal').classList.contains('hidden');
@@ -3733,7 +3753,7 @@
             if (productModalOpen) {
               processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyProductImageData);
             } else if (companyModalOpen) {
-              processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.maxDimension, IMAGE_COMPRESSION_CONFIG.jpegQuality, applyHeroImageData);
+              processImageFileToDataUrl(file, IMAGE_COMPRESSION_CONFIG.shareMaxDimension, IMAGE_COMPRESSION_CONFIG.shareJpegQuality, applyHeroImageData);
             }
           }
           break;
@@ -3741,13 +3761,11 @@
       }
     }
 
-    // Actualiza la búsqueda en tiempo real
     function handleSearch(val) {
       searchQuery = val || '';
       renderProducts();
     }
 
-    // Cambia la moneda activa y actualiza precios visibles
     function changeCurrencyByCountry(code) {
       if (!CURRENCY_CONFIGS[code]) return;
       appState.currencyCode = code;
@@ -3767,15 +3785,12 @@
       renderCart();
       if (activeDetailProductId) {
         const currentProd = appState.products.find(x => x.id === activeDetailProductId);
-        if (currentProd) {
-          document.getElementById('detail-price').textContent = currentProd.price;
-        }
+        if (currentProd) document.getElementById('detail-price').textContent = currentProd.price;
       }
       const cfg = getActiveCurrencyConfig();
       showToast(`Moneda cambiada a ${cfg.label} (${cfg.code})`);
     }
 
-    // Devuelve las clases CSS de proporción y ajuste de imagen configuradas
     function getImageDisplayClasses() {
       const s = getCatalogSettings();
       const ratioMap = {
@@ -3789,7 +3804,6 @@
       return { ratioClass, fitClass };
     }
 
-    // Renderiza la cuadrícula filtrada de productos
     function renderProducts() {
       const grid = document.getElementById('products-grid');
       const empty = document.getElementById('empty-state');
@@ -3879,7 +3893,6 @@
       refreshIcons();
     }
 
-    // Abre el modal gestor de "Administrar Productos"
     function openManageProductsModal() {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -3903,12 +3916,10 @@
       refreshIcons();
     }
 
-    // Cierra el modal gestor de "Administrar Productos"
     function closeManageProductsModal() {
       document.getElementById('manage-products-modal').classList.add('hidden');
     }
 
-    // Renderiza la lista filtrable dentro de "Administrar Productos"
     function renderManageProductsList() {
       const listEl = document.getElementById('manage-products-list');
       const emptyEl = document.getElementById('manage-products-empty');
@@ -3973,7 +3984,6 @@
       refreshIcons();
     }
 
-    // Abre el modal completo de "Configuración"
     function openCatalogSettingsModal() {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -4004,12 +4014,10 @@
       refreshIcons();
     }
 
-    // Cierra el modal de "Configuración"
     function closeCatalogSettingsModal() {
       document.getElementById('catalog-settings-modal').classList.add('hidden');
     }
 
-    // Muestra u oculta los campos de porcentaje y cantidad mínima al mayor
     function toggleWholesaleConfigFields() {
       const sel = document.getElementById('cfg-wholesale-enabled');
       const box = document.getElementById('cfg-wholesale-details');
@@ -4017,7 +4025,6 @@
       box.classList.toggle('hidden', sel.value !== 'yes');
     }
 
-    // Guarda los ajustes de "Configuración" en el estado del catálogo
     function saveCatalogSettings(e) {
       e.preventDefault();
       if (!currentUser || isViewingSharedLink) return;
@@ -4066,7 +4073,6 @@
       showToast('Configuración del catálogo guardada');
     }
 
-    // Abre el modal de datos de la empresa y portada
     function openCompanyModal() {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -4090,12 +4096,10 @@
       refreshIcons();
     }
 
-    // Cierra el modal de datos de empresa
     function closeCompanyModal() {
       document.getElementById('company-modal').classList.add('hidden');
     }
 
-    // Guarda los cambios de empresa y portada
     function saveCompanyData(e) {
       e.preventDefault();
       if (!currentUser || isViewingSharedLink) return;
@@ -4125,7 +4129,6 @@
       showToast('Datos de empresa y portada actualizados');
     }
 
-    // Alterna entre modo edición y vista previa de cliente
     function toggleEditMode() {
       if (!currentUser || isViewingSharedLink) return;
       isEditMode = !isEditMode;
@@ -4133,7 +4136,6 @@
       showToast(isEditMode ? 'Modo Edición activado' : 'Vista previa de cliente activada');
     }
 
-    // Sincroniza los elementos visibles según el estado de edición
     function updateEditModeUI() {
       const active = Boolean(currentUser && isEditMode && !isViewingSharedLink);
       document.querySelectorAll('.edit-only').forEach(el => {
@@ -4160,7 +4162,6 @@
       }
     }
 
-    // Renderiza los enlaces de navegación rápida dentro del menú lateral
     function renderDrawerNav() {
       const nav = document.getElementById('drawer-nav-links');
       if (!nav) return;
@@ -4170,7 +4171,7 @@
         { label: 'Portada / Inicio', href: '#inicio', icon: 'home', action: () => closeDrawer() },
         { label: 'Información de la tienda', href: '#datos-empresa', icon: 'building-2', action: () => { closeDrawer(); toggleCompanySection(true); } },
         { label: 'Secciones del catálogo', href: '#catalogo-productos', icon: 'grid', action: () => closeDrawer() },
-        { label: 'Diagnóstico y Shorten World', href: '#link-diagnostics-section', icon: 'link-2', action: () => { closeDrawer(); scrollToDiagnosticsPanel(); } }
+        { label: 'Vista Previa Móvil y Enlaces', href: '#link-diagnostics-section', icon: 'smartphone', action: () => { closeDrawer(); scrollToDiagnosticsPanel(); } }
       ];
 
       links.forEach(item => {
@@ -4183,7 +4184,6 @@
       });
     }
 
-    // Abre el menú lateral de opciones
     function openDrawer() {
       updateAuthUI();
       updateEditModeUI();
@@ -4194,13 +4194,11 @@
       refreshIcons();
     }
 
-    // Cierra el menú lateral de opciones
     function closeDrawer() {
       document.getElementById('drawer-backdrop').classList.add('hidden');
       document.getElementById('side-drawer').classList.add('hidden');
     }
 
-    // Abre modal para crear o editar sección
     function openCategoryModal(categoryId = null) {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -4234,12 +4232,10 @@
       refreshIcons();
     }
 
-    // Cierra modal de sección
     function closeCategoryModal() {
       document.getElementById('category-modal').classList.add('hidden');
     }
 
-    // Guarda sección nueva o editada
     function saveCategory(e) {
       e.preventDefault();
       if (!currentUser || isViewingSharedLink) return;
@@ -4269,7 +4265,6 @@
       renderAll();
     }
 
-    // Elimina una sección
     function deleteCategory(categoryId) {
       if (!currentUser || isViewingSharedLink) return;
       const cat = appState.categories.find(c => c.id === categoryId);
@@ -4294,34 +4289,33 @@
       );
     }
 
-    // Formatea un número con separadores de miles mientras se escribe el precio
     function sanitizeNumericPriceInput(inputEl) {
       if (!inputEl) return;
-      let val = String(inputEl.value || '').replace(/[^0-9,]/g, '');
-      const commaIdx = val.indexOf(',');
-      let intPart = commaIdx !== -1 ? val.slice(0, commaIdx) : val;
-      let decPart = commaIdx !== -1 ? val.slice(commaIdx + 1).replace(/,/g, '').slice(0, 2) : '';
-
-      intPart = intPart.replace(/^0+(?=\d)/, '');
-      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-      inputEl.value = commaIdx !== -1 ? `${formattedInt},${decPart}` : formattedInt;
-    }
-
-    // Limpia y formatea precios pegados en el campo de precio
-    function handleNumericPricePaste(e, inputEl) {
-      e.preventDefault();
-      const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
-      const rawNum = parseRawNumberFromFormattedPrice(pasted);
-      if (!rawNum) {
-        inputEl.value = '';
-        return;
+      const raw = String(inputEl.value || '');
+      const hasComma = raw.indexOf(',') !== -1;
+      if (hasComma) {
+        const parts = raw.split(',');
+        const intDigits = (parts[0] || '').replace(/\D/g, '');
+        const decDigits = parts.slice(1).join('').replace(/\D/g, '').slice(0, 2);
+        const groupedInt = intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        inputEl.value = groupedInt + ',' + decDigits;
+      } else {
+        const digitsOnly = raw.replace(/\D/g, '');
+        inputEl.value = digitsOnly.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       }
-      const hasDecimals = Math.round(rawNum * 100) % 100 !== 0;
-      inputEl.value = formatGroupedNumber(rawNum, hasDecimals ? 2 : 0);
     }
 
-    // Abre modal para crear o editar producto
+    function handleNumericPricePaste(event, inputEl) {
+      if (!event || !inputEl) return;
+      event.preventDefault();
+      const pasted = (event.clipboardData || window.clipboardData).getData('text') || '';
+      const cleanPaste = pasted.replace(/[^0-9.,]/g, '');
+      const start = inputEl.selectionStart || 0;
+      const end = inputEl.selectionEnd || 0;
+      inputEl.value = inputEl.value.slice(0, start) + cleanPaste + inputEl.value.slice(end);
+      sanitizeNumericPriceInput(inputEl);
+    }
+
     function openProductModal(productId = null) {
       if (isViewingSharedLink) return;
       if (!currentUser) {
@@ -4330,11 +4324,13 @@
       }
       if (!productId && !checkPlanPermission('addProduct')) return;
 
-      const select = document.getElementById('input-product-category');
-      select.innerHTML = '';
       if (appState.categories.length === 0) {
         appState.categories.push({ id: 'cat-general', name: 'General', color: appState.brandColor || '#e11d48', textColor: '#ffffff' });
+        saveState();
       }
+
+      const select = document.getElementById('input-product-category');
+      select.innerHTML = '';
       appState.categories.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.id;
@@ -4342,7 +4338,7 @@
         select.appendChild(opt);
       });
 
-      const title = document.getElementById('product-modal-title');
+      const titleEl = document.getElementById('product-modal-title');
       const idInput = document.getElementById('edit-product-id');
       const nameInput = document.getElementById('input-product-name');
       const priceInput = document.getElementById('input-product-price');
@@ -4351,25 +4347,22 @@
       const preview = document.getElementById('product-preview-img');
       const deleteOverlay = document.getElementById('product-image-delete-overlay');
       if (deleteOverlay) deleteOverlay.classList.add('hidden');
-      const cfg = getActiveCurrencyConfig();
 
       if (productId) {
-        const prod = appState.products.find(p => p.id === productId);
-        if (!prod) return;
-        title.textContent = 'Editar Producto';
-        idInput.value = prod.id;
-        nameInput.value = prod.name;
-        const baseCOP = typeof prod.priceCOP === 'number' && !Number.isNaN(prod.priceCOP)
-          ? prod.priceCOP
-          : parseRawNumberFromFormattedPrice(prod.price);
-        const convertedVal = baseCOP * cfg.rateFromCOP;
-        priceInput.value = convertedVal > 0 ? formatGroupedNumber(convertedVal, cfg.decimals) : '';
-        select.value = prod.categoryId;
-        descInput.value = prod.description || '';
-        imgInput.value = prod.image || '';
-        preview.src = prod.image || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
+        const p = appState.products.find(x => x.id === productId);
+        if (!p) return;
+        titleEl.textContent = 'Editar Producto';
+        idInput.value = p.id;
+        nameInput.value = p.name;
+        const cfg = getActiveCurrencyConfig();
+        const convertedVal = (Number(p.priceCOP) || parseRawNumberFromFormattedPrice(p.price)) * cfg.rateFromCOP;
+        priceInput.value = formatGroupedNumber(convertedVal, cfg.decimals);
+        select.value = p.categoryId || appState.categories[0].id;
+        descInput.value = p.description || '';
+        imgInput.value = p.image || '';
+        preview.src = p.image || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
       } else {
-        title.textContent = 'Nuevo Producto';
+        titleEl.textContent = 'Nuevo Producto';
         idInput.value = '';
         nameInput.value = '';
         priceInput.value = '';
@@ -4383,12 +4376,17 @@
       refreshIcons();
     }
 
-    // Cierra modal de producto
     function closeProductModal() {
       document.getElementById('product-modal').classList.add('hidden');
     }
 
-    // Procesa foto subida desde archivo para un producto
+    function updatePreviewFromUrl(url) {
+      const trimmed = (url || '').trim();
+      const overlay = document.getElementById('product-image-delete-overlay');
+      if (overlay) overlay.classList.add('hidden');
+      document.getElementById('product-preview-img').src = trimmed || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
+    }
+
     function handleImageUpload(ev) {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
@@ -4396,66 +4394,68 @@
       ev.target.value = '';
     }
 
-    // Actualiza la vista previa al escribir o pegar una URL de imagen
-    function updatePreviewFromUrl(url) {
-      const preview = document.getElementById('product-preview-img');
-      const trimmed = (url || '').trim();
-      preview.src = trimmed || 'https://placehold.co/400x400/f1f5f9/64748b?text=Vista+Previa';
-      if (!trimmed) {
-        const overlay = document.getElementById('product-image-delete-overlay');
-        if (overlay) overlay.classList.add('hidden');
-      }
-    }
-
-    // Guarda producto nuevo o editado
     function saveProduct(e) {
       e.preventDefault();
       if (!currentUser || isViewingSharedLink) return;
       const id = document.getElementById('edit-product-id').value;
       const name = document.getElementById('input-product-name').value.trim();
-      const rawInputPrice = document.getElementById('input-product-price').value.trim();
-      const enteredAmount = parseRawNumberFromFormattedPrice(rawInputPrice);
-      const cfg = getActiveCurrencyConfig();
-      const priceCOP = enteredAmount / (cfg.rateFromCOP || 1);
-      const formattedPrice = formatPriceForCurrency(priceCOP, cfg.code, appState.settings);
+      const priceInputEl = document.getElementById('input-product-price');
+      sanitizeNumericPriceInput(priceInputEl);
+      const rawPrice = priceInputEl.value.trim();
       const categoryId = document.getElementById('input-product-category').value;
       const description = document.getElementById('input-product-description').value.trim();
-      const image = document.getElementById('input-product-image').value.trim() || 'https://placehold.co/600x600/f1f5f9/64748b?text=Producto';
+      const image = document.getElementById('input-product-image').value.trim();
+      if (!name || !rawPrice) return;
 
-      if (!name || !rawInputPrice) return;
+      const cfg = getActiveCurrencyConfig();
+      const enteredAmount = parseRawNumberFromFormattedPrice(rawPrice);
+      const amountCOP = cfg.rateFromCOP > 0 ? enteredAmount / cfg.rateFromCOP : enteredAmount;
+      const formattedPrice = formatPriceForCurrency(amountCOP, cfg.code, appState.settings);
+
+      const finalImage = image || `https://placehold.co/600x600/f1f5f9/334155?text=${encodeURIComponent(name.slice(0, 18))}`;
 
       if (id) {
         const idx = appState.products.findIndex(p => p.id === id);
         if (idx !== -1) {
-          appState.products[idx] = { ...appState.products[idx], name, priceCOP, price: formattedPrice, categoryId, description, image };
+          appState.products[idx] = {
+            ...appState.products[idx],
+            name,
+            priceCOP: amountCOP,
+            price: formattedPrice,
+            categoryId,
+            description,
+            image: finalImage
+          };
         }
         showToast('Producto actualizado');
       } else {
         if (!checkPlanPermission('addProduct')) return;
-        appState.products.unshift({ id: 'prod-' + Date.now(), name, priceCOP, price: formattedPrice, categoryId, description, image });
+        appState.products.unshift({
+          id: 'prod-' + Date.now(),
+          name,
+          priceCOP: amountCOP,
+          price: formattedPrice,
+          categoryId,
+          description,
+          image: finalImage
+        });
         showToast('Producto agregado al catálogo');
       }
 
       saveState();
       closeProductModal();
       renderAll();
-      if (!document.getElementById('manage-products-modal').classList.contains('hidden')) {
-        renderManageProductsList();
-      }
     }
 
-    // Elimina un producto con confirmación
     function deleteProduct(productId) {
       if (!currentUser || isViewingSharedLink) return;
       const prod = appState.products.find(p => p.id === productId);
       if (!prod) return;
       openConfirmModal(
         `¿Eliminar "${prod.name}"?`,
-        'Esta acción quitará el producto de tu catálogo.',
+        'Este artículo se quitará del catálogo inmediatamente.',
         () => {
           appState.products = appState.products.filter(p => p.id !== productId);
-          cartItems = cartItems.filter(item => item.productId !== productId);
-          saveCart();
           saveState();
           renderAll();
           if (!document.getElementById('manage-products-modal').classList.contains('hidden')) {
@@ -4466,84 +4466,79 @@
       );
     }
 
-    // Abre la vista detallada de un producto
     function openProductDetail(productId) {
-      const prod = appState.products.find(p => p.id === productId);
-      if (!prod) return;
-      activeDetailProductId = prod.id;
-      const cat = appState.categories.find(c => c.id === prod.categoryId);
+      const p = appState.products.find(x => x.id === productId);
+      if (!p) return;
+      activeDetailProductId = productId;
       const s = getCatalogSettings();
       const cfg = getActiveCurrencyConfig();
-      const { ratioClass, fitClass } = getImageDisplayClasses();
+      const cat = appState.categories.find(c => c.id === p.categoryId);
+      const c = appState.company || DEFAULT_DATA.company;
 
-      const frame = document.getElementById('detail-image-frame');
-      if (frame) {
-        frame.className = `rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 ${ratioClass} shadow-sm`;
+      const { ratioClass, fitClass } = getImageDisplayClasses();
+      const frameEl = document.getElementById('detail-image-frame');
+      const detailImgEl = document.getElementById('detail-image');
+      if (frameEl) {
+        frameEl.className = `rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 ${ratioClass} shadow-sm`;
+      }
+      if (detailImgEl) {
+        detailImgEl.src = p.image || 'https://placehold.co/800x800/f1f5f9/64748b?text=Sin+Imagen';
+        detailImgEl.className = `w-full h-full ${fitClass}`;
       }
 
-      const imgEl = document.getElementById('detail-image');
-      imgEl.className = `w-full h-full ${fitClass}`;
-      imgEl.src = prod.image || 'https://placehold.co/800x800/f1f5f9/64748b?text=Producto';
-      imgEl.alt = prod.name;
+      const unitWithGeneralCOP = getEffectiveUnitPriceCOP(p, 1);
+      const formattedUnitPrice = formatPriceForCurrency(unitWithGeneralCOP, cfg.code, s);
 
       document.getElementById('detail-category-pill').textContent = cat ? cat.name : 'General';
-      document.getElementById('detail-store-label').textContent = appState.company?.name || 'Tienda';
-      document.getElementById('detail-title').textContent = prod.name;
+      document.getElementById('detail-store-label').textContent = c.name || 'Tienda';
+      document.getElementById('detail-title').textContent = p.name;
+      document.getElementById('detail-price').textContent = formattedUnitPrice;
 
-      const unitWithGeneralCOP = getEffectiveUnitPriceCOP(prod, 1);
-      document.getElementById('detail-price').textContent = formatPriceForCurrency(unitWithGeneralCOP, cfg.code, s);
-
-      const wholeNote = document.getElementById('detail-wholesale-note');
-      if (wholeNote) {
+      const wholeNoteEl = document.getElementById('detail-wholesale-note');
+      if (wholeNoteEl) {
         if (s.wholesaleEnabled) {
           const minQty = Math.max(2, Number(s.wholesaleMinQty) || 4);
-          const wPrice = formatPriceForCurrency(getEffectiveUnitPriceCOP(prod, minQty), cfg.code, s);
-          wholeNote.textContent = `Precio al mayor desde ${minQty} unidades: ${wPrice} c/u (-${s.wholesaleDiscount || 15}%)`;
-          wholeNote.classList.remove('hidden');
+          const wholeUnitCOP = getEffectiveUnitPriceCOP(p, minQty);
+          wholeNoteEl.textContent = `Precio al mayor (${minQty}+ uds.): ${formatPriceForCurrency(wholeUnitCOP, cfg.code, s)} c/u (-${s.wholesaleDiscount || 15}%)`;
+          wholeNoteEl.classList.remove('hidden');
         } else {
-          wholeNote.classList.add('hidden');
+          wholeNoteEl.classList.add('hidden');
         }
       }
 
-      document.getElementById('detail-description').textContent = prod.description || 'Producto disponible en catálogo.';
+      document.getElementById('detail-description').textContent = p.description || 'Consulta disponibilidad y colores por WhatsApp.';
 
-      const detailCartBtn = document.getElementById('detail-add-cart-btn');
-      if (detailCartBtn) {
-        detailCartBtn.classList.toggle('hidden', !s.showCart);
-        detailCartBtn.onclick = () => addToCart(prod.id, true);
+      const addCartBtn = document.getElementById('detail-add-cart-btn');
+      if (addCartBtn) {
+        addCartBtn.classList.toggle('hidden', !s.showCart);
+        addCartBtn.onclick = () => addToCart(p.id);
       }
 
-      const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
-      const unitPriceFormatted = formatPriceForCurrency(unitWithGeneralCOP, cfg.code, s);
-      const waMsg = encodeURIComponent(`Hola *${appState.company?.name || 'Tienda'}*, me interesa este producto:\n• *${prod.name}* (${unitPriceFormatted})`);
-      document.getElementById('detail-whatsapp-btn').href = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${waMsg}`
-        : `https://wa.me/?text=${waMsg}`;
+      const cleanPhone = (c.whatsapp || '').replace(/\D/g, '');
+      const msg = encodeURIComponent(`Hola *${c.name}*, me interesa este producto de tu catálogo:\n• *${p.name}*\n• Precio: *${formattedUnitPrice}*`);
+      const waBtn = document.getElementById('detail-whatsapp-btn');
+      waBtn.href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
 
       const editBtn = document.getElementById('detail-edit-btn');
       if (currentUser && isEditMode && !isViewingSharedLink) {
         editBtn.classList.remove('hidden');
         editBtn.onclick = () => {
           closeProductDetail();
-          openProductModal(prod.id);
+          openProductModal(p.id);
         };
       } else {
         editBtn.classList.add('hidden');
       }
 
       document.getElementById('product-detail-view').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
       refreshIcons();
     }
 
-    // Cierra la vista detallada de producto
     function closeProductDetail() {
       activeDetailProductId = null;
       document.getElementById('product-detail-view').classList.add('hidden');
-      document.body.style.overflow = '';
     }
 
-    // Carga los ítems del carrito desde localStorage
     function loadCart() {
       try {
         const raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -4554,218 +4549,163 @@
       }
     }
 
-    // Guarda el carrito en localStorage
     function saveCart() {
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
       } catch (e) {}
     }
 
-    // Abre el panel lateral del carrito
+    function addToCart(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cartItems.find(item => item.productId === productId);
+      if (existing) existing.qty += 1;
+      else cartItems.push({ productId, qty: 1 });
+      saveCart();
+      renderCart();
+      showToast(`"${prod.name}" agregado al carrito`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cartItems.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+      cartItems[idx].qty += delta;
+      if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cartItems = cartItems.filter(item => item.productId !== productId);
+      saveCart();
+      renderCart();
+    }
+
+    function clearCart() {
+      cartItems = [];
+      saveCart();
+      renderCart();
+      showToast('Carrito vaciado');
+    }
+
     function openCartDrawer() {
-      if (!getCatalogSettings().showCart) {
-        showToast('El carrito está oculto en la configuración actual');
-        return;
-      }
       renderCart();
       document.getElementById('cart-backdrop').classList.remove('hidden');
       document.getElementById('cart-drawer').classList.remove('hidden');
       refreshIcons();
     }
 
-    // Cierra el panel lateral del carrito
     function closeCartDrawer() {
       document.getElementById('cart-backdrop').classList.add('hidden');
       document.getElementById('cart-drawer').classList.add('hidden');
     }
 
-    // Agrega un producto al carrito y opcionalmente abre el carrito
-    function addToCart(productId, openAfter = false) {
-      if (!getCatalogSettings().showCart) return;
-      const prod = appState.products.find(p => p.id === productId);
-      if (!prod) return;
-      const existing = cartItems.find(item => item.productId === productId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cartItems.push({ productId, qty: 1 });
-      }
-      saveCart();
-      renderCart();
-      updateCartBadge();
-      showToast(`"${prod.name}" agregado al carrito`);
-      if (openAfter) openCartDrawer();
-    }
-
-    // Modifica la cantidad de un ítem en el carrito
-    function updateCartQty(productId, delta) {
-      const idx = cartItems.findIndex(item => item.productId === productId);
-      if (idx === -1) return;
-      const nextQty = cartItems[idx].qty + delta;
-      if (nextQty <= 0) {
-        cartItems.splice(idx, 1);
-      } else {
-        cartItems[idx].qty = nextQty;
-      }
-      saveCart();
-      renderCart();
-      updateCartBadge();
-    }
-
-    // Elimina un producto del carrito
-    function removeFromCart(productId) {
-      cartItems = cartItems.filter(item => item.productId !== productId);
-      saveCart();
-      renderCart();
-      updateCartBadge();
-    }
-
-    // Vacía por completo el carrito
-    function clearCart() {
-      cartItems = [];
-      saveCart();
-      renderCart();
-      updateCartBadge();
-      showToast('Carrito vaciado');
-    }
-
-    // Actualiza el contador del botón flotante del carrito
-    function updateCartBadge() {
-      const badge = document.getElementById('floating-cart-badge');
-      if (!badge) return;
-      const totalQty = cartItems.reduce((acc, item) => acc + (item.qty || 0), 0);
-      if (totalQty > 0) {
-        badge.textContent = totalQty > 99 ? '99+' : String(totalQty);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    // Renderiza productos, subtotal, descuento al mayor, impuesto y enlace de WhatsApp del carrito
     function renderCart() {
+      cartItems = cartItems.filter(item => appState.products.some(p => p.id === item.productId));
+      const totalUnits = cartItems.reduce((acc, item) => acc + item.qty, 0);
+
+      const badge = document.getElementById('floating-cart-badge');
+      if (badge) {
+        badge.textContent = String(totalUnits);
+        badge.classList.toggle('hidden', totalUnits === 0);
+      }
+
+      const subCount = document.getElementById('cart-subtitle-count');
+      if (subCount) {
+        subCount.textContent = totalUnits === 1 ? '1 artículo seleccionado' : `${totalUnits} artículos seleccionados`;
+      }
+
       const listEl = document.getElementById('cart-items-list');
       const emptyEl = document.getElementById('cart-empty-state');
       const footerEl = document.getElementById('cart-footer');
-      const subtitleEl = document.getElementById('cart-subtitle-count');
-      const totalEl = document.getElementById('cart-total-amount');
-      const subtotalEl = document.getElementById('cart-subtotal-amount');
-      const wholesaleRow = document.getElementById('cart-wholesale-row');
-      const wholesaleAmtEl = document.getElementById('cart-wholesale-amount');
-      const taxRow = document.getElementById('cart-tax-row');
-      const taxLabelEl = document.getElementById('cart-tax-label');
-      const taxAmtEl = document.getElementById('cart-tax-amount');
-      const waBtn = document.getElementById('cart-whatsapp-checkout-btn');
       if (!listEl || !emptyEl || !footerEl) return;
 
-      const s = getCatalogSettings();
-      const cfg = getActiveCurrencyConfig();
-      const genDisc = Number(s.generalDiscount) || 0;
-      const minQty = Math.max(2, Number(s.wholesaleMinQty) || 4);
-      const wholeDisc = Number(s.wholesaleDiscount) || 0;
-      const taxRate = Math.max(0, Number(s.orderTaxRate) || 0);
-
-      const validItems = cartItems
-        .map(item => {
-          const prod = appState.products.find(p => p.id === item.productId);
-          return prod ? { ...item, product: prod } : null;
-        })
-        .filter(Boolean);
-
-      if (validItems.length !== cartItems.length) {
-        cartItems = validItems.map(({ productId, qty }) => ({ productId, qty }));
-        saveCart();
-      }
-
-      const totalQty = validItems.reduce((acc, item) => acc + item.qty, 0);
-      if (subtitleEl) {
-        subtitleEl.textContent = `${totalQty} ${totalQty === 1 ? 'producto seleccionado' : 'productos seleccionados'}`;
-      }
-
-      listEl.innerHTML = '';
-      if (validItems.length === 0) {
-        emptyEl.classList.remove('hidden');
+      if (cartItems.length === 0) {
+        listEl.innerHTML = '';
+        listEl.classList.add('hidden');
         footerEl.classList.add('hidden');
-        updateCartBadge();
+        emptyEl.classList.remove('hidden');
         return;
       }
 
       emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
       footerEl.classList.remove('hidden');
+      listEl.innerHTML = '';
 
-      let rawSubtotalAfterGeneralCOP = 0;
-      let wholesaleDiscountCOP = 0;
-      let netSubtotalCOP = 0;
+      const s = getCatalogSettings();
+      const cfg = getActiveCurrencyConfig();
+      const minQty = Math.max(2, Number(s.wholesaleMinQty) || 4);
+      let subtotalBeforeWholesaleCOP = 0;
+      let subtotalAfterWholesaleCOP = 0;
       const lines = [];
 
-      validItems.forEach(({ product, qty }) => {
-        const baseCOP = typeof product.priceCOP === 'number' && !Number.isNaN(product.priceCOP)
-          ? product.priceCOP
-          : parseRawNumberFromFormattedPrice(product.price);
+      cartItems.forEach(item => {
+        const prod = appState.products.find(p => p.id === item.productId);
+        if (!prod) return;
 
-        const unitWithGenCOP = genDisc > 0 && genDisc < 100 ? baseCOP * (1 - genDisc / 100) : baseCOP;
-        const unitFinalCOP = getEffectiveUnitPriceCOP(product, qty);
-        const lineRawCOP = unitWithGenCOP * qty;
-        const lineFinalCOP = unitFinalCOP * qty;
-        const lineSavingCOP = Math.max(0, lineRawCOP - lineFinalCOP);
+        const regularUnitCOP = getEffectiveUnitPriceCOP(prod, 1);
+        const appliedUnitCOP = getEffectiveUnitPriceCOP(prod, item.qty);
+        const hasItemWholesale = s.wholesaleEnabled && item.qty >= minQty && appliedUnitCOP < regularUnitCOP;
 
-        rawSubtotalAfterGeneralCOP += lineRawCOP;
-        wholesaleDiscountCOP += lineSavingCOP;
-        netSubtotalCOP += lineFinalCOP;
+        subtotalBeforeWholesaleCOP += regularUnitCOP * item.qty;
+        subtotalAfterWholesaleCOP += appliedUnitCOP * item.qty;
 
-        const unitFormatted = formatPriceForCurrency(unitFinalCOP, cfg.code, s);
-        const lineFormatted = formatPriceForCurrency(lineFinalCOP, cfg.code, s);
-        const wholesaleTag = s.wholesaleEnabled && qty >= minQty && wholeDisc > 0
-          ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Mayorista -${wholeDisc}%</span>`
-          : '';
-
-        lines.push(`• ${qty}x *${product.name}* (${unitFormatted} c/u) = ${lineFormatted}`);
+        const formattedUnit = formatPriceForCurrency(appliedUnitCOP, cfg.code, s);
+        const lineTotalFormatted = formatPriceForCurrency(appliedUnitCOP * item.qty, cfg.code, s);
+        lines.push(`• ${item.qty}x ${prod.name} (${formattedUnit} c/u = ${lineTotalFormatted})`);
 
         const row = document.createElement('div');
         row.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80';
         row.innerHTML = `
-          <img src="${escapeHtml(product.image || 'https://placehold.co/200x200/f1f5f9/64748b?text=Item')}" alt="${escapeHtml(product.name)}" onerror="this.src='https://placehold.co/200x200/f1f5f9/64748b?text=Sin+Imagen'" class="w-14 h-14 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+          <img src="${escapeHtml(prod.image || 'https://placehold.co/160x160/f1f5f9/64748b?text=Item')}" alt="${escapeHtml(prod.name)}" onerror="this.src='https://placehold.co/160x160/f1f5f9/64748b?text=Sin+Imagen'" class="w-14 h-14 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
           <div class="flex-1 min-w-0">
-            <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(product.name)}</h5>
-            <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-              <p class="text-xs font-extrabold text-brand">${escapeHtml(lineFormatted)}</p>
-              ${wholesaleTag}
-            </div>
+            <h5 class="text-xs font-bold text-slate-900 truncate">${escapeHtml(prod.name)}</h5>
+            <p class="text-xs font-extrabold text-brand mt-0.5">${escapeHtml(formattedUnit)} c/u</p>
+            ${hasItemWholesale ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Precio mayor aplicado</span>` : ''}
             <div class="flex items-center gap-2 mt-2">
-              <button type="button" onclick="updateCartQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center">-</button>
-              <span class="text-xs font-extrabold text-slate-800 min-w-[18px] text-center tabular-nums">${qty}</span>
-              <button type="button" onclick="updateCartQty('${product.id}', 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center">+</button>
-              <button type="button" onclick="removeFromCart('${product.id}')" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Quitar">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
+              <button type="button" onclick="updateCartQty('${prod.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-100">−</button>
+              <span class="text-xs font-extrabold text-slate-900 min-w-[18px] text-center tabular-nums">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${prod.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-100">+</button>
             </div>
           </div>
+          <button type="button" onclick="removeFromCart('${prod.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Quitar">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         `;
         listEl.appendChild(row);
       });
 
-      const taxAmountCOP = taxRate > 0 ? netSubtotalCOP * (taxRate / 100) : 0;
-      const grandTotalCOP = netSubtotalCOP + taxAmountCOP;
+      const wholesaleSavingsCOP = Math.max(0, subtotalBeforeWholesaleCOP - subtotalAfterWholesaleCOP);
+      const taxRate = Math.max(0, Number(s.orderTaxRate) || 0);
+      const taxAmountCOP = subtotalAfterWholesaleCOP * (taxRate / 100);
+      const grandTotalCOP = subtotalAfterWholesaleCOP + taxAmountCOP;
 
-      if (subtotalEl) subtotalEl.textContent = formatPriceForCurrency(rawSubtotalAfterGeneralCOP, cfg.code, s);
+      const subEl = document.getElementById('cart-subtotal-amount');
+      if (subEl) subEl.textContent = formatPriceForCurrency(subtotalBeforeWholesaleCOP, cfg.code, s);
 
-      if (wholesaleRow && wholesaleAmtEl) {
-        if (wholesaleDiscountCOP > 0) {
-          wholesaleRow.classList.remove('hidden');
-          wholesaleRow.classList.add('flex');
-          wholesaleAmtEl.textContent = `-${formatPriceForCurrency(wholesaleDiscountCOP, cfg.code, s)}`;
+      const wholeRow = document.getElementById('cart-wholesale-row');
+      const wholeAmt = document.getElementById('cart-wholesale-amount');
+      if (wholeRow && wholeAmt) {
+        if (wholesaleSavingsCOP > 0) {
+          wholeAmt.textContent = `-${formatPriceForCurrency(wholesaleSavingsCOP, cfg.code, s)}`;
+          wholeRow.classList.remove('hidden');
+          wholeRow.classList.add('flex');
         } else {
-          wholesaleRow.classList.add('hidden');
-          wholesaleRow.classList.remove('flex');
+          wholeRow.classList.add('hidden');
+          wholeRow.classList.remove('flex');
         }
       }
 
-      if (taxRow && taxLabelEl && taxAmtEl) {
+      const taxRow = document.getElementById('cart-tax-row');
+      const taxLbl = document.getElementById('cart-tax-label');
+      const taxAmt = document.getElementById('cart-tax-amount');
+      if (taxRow && taxLbl && taxAmt) {
         if (taxRate > 0) {
+          taxLbl.textContent = `Impuesto (${taxRate}%)`;
+          taxAmt.textContent = formatPriceForCurrency(taxAmountCOP, cfg.code, s);
           taxRow.classList.remove('hidden');
           taxRow.classList.add('flex');
-          taxLabelEl.textContent = `Impuesto (${taxRate}%)`;
-          taxAmtEl.textContent = formatPriceForCurrency(taxAmountCOP, cfg.code, s);
         } else {
           taxRow.classList.add('hidden');
           taxRow.classList.remove('flex');
@@ -4773,470 +4713,509 @@
       }
 
       const formattedTotal = formatPriceForCurrency(grandTotalCOP, cfg.code, s);
+      const totalEl = document.getElementById('cart-total-amount');
       if (totalEl) totalEl.textContent = formattedTotal;
 
-      const summaryParts = [
-        `Subtotal: ${formatPriceForCurrency(rawSubtotalAfterGeneralCOP, cfg.code, s)}`
+      const c = appState.company || DEFAULT_DATA.company;
+      const cleanPhone = (c.whatsapp || '').replace(/\D/g, '');
+      const waLines = [
+        `Hola *${c.name}*, quiero realizar el siguiente pedido:`,
+        '',
+        ...lines,
+        ''
       ];
-      if (wholesaleDiscountCOP > 0) {
-        summaryParts.push(`Descuento al mayor: -${formatPriceForCurrency(wholesaleDiscountCOP, cfg.code, s)}`);
+      if (wholesaleSavingsCOP > 0) {
+        waLines.push(`Descuento al mayor: -${formatPriceForCurrency(wholesaleSavingsCOP, cfg.code, s)}`);
       }
       if (taxRate > 0) {
-        summaryParts.push(`Impuesto (${taxRate}%): ${formatPriceForCurrency(taxAmountCOP, cfg.code, s)}`);
+        waLines.push(`Impuesto (${taxRate}%): ${formatPriceForCurrency(taxAmountCOP, cfg.code, s)}`);
       }
-      summaryParts.push(`*Total: ${formattedTotal}*`);
+      waLines.push(`*Total estimado: ${formattedTotal}*`);
 
-      const cleanPhone = (appState.company?.whatsapp || '').replace(/\D/g, '');
-      const message = encodeURIComponent(
-        `Hola *${appState.company?.name || 'Tienda'}*, quiero realizar el siguiente pedido:\n\n${lines.join('\n')}\n\n${summaryParts.join('\n')}`
-      );
-      if (waBtn) {
-        waBtn.href = cleanPhone
-          ? `https://wa.me/${cleanPhone}?text=${message}`
-          : `https://wa.me/?text=${message}`;
+      const msg = encodeURIComponent(waLines.join('\n'));
+      const checkoutBtn = document.getElementById('cart-whatsapp-checkout-btn');
+      if (checkoutBtn) {
+        checkoutBtn.href = cleanPhone ? `https://wa.me/${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       }
-
-      updateCartBadge();
       refreshIcons();
     }
 
-    // Hace arrastrable el botón flotante del carrito y detecta clics limpios
-    function initDraggableCartBall() {
+    function initDraggableFloatingCart() {
       const ball = document.getElementById('floating-cart-ball');
       if (!ball) return;
-
       let isDragging = false;
-      let hasMoved = false;
+      let moved = false;
       let startX = 0;
       let startY = 0;
       let origLeft = 0;
       let origTop = 0;
 
-      const clampPosition = (left, top) => {
-        const rect = ball.getBoundingClientRect();
-        const w = rect.width || 96;
-        const h = rect.height || 96;
-        const pad = 8;
-        const maxLeft = Math.max(pad, window.innerWidth - w - pad);
-        const maxTop = Math.max(pad, window.innerHeight - h - pad);
-        return {
-          left: Math.min(Math.max(pad, left), maxLeft),
-          top: Math.min(Math.max(pad, top), maxTop)
-        };
-      };
-
       const onPointerDown = e => {
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.button !== undefined && e.button !== 0) return;
         const rect = ball.getBoundingClientRect();
         isDragging = true;
-        hasMoved = false;
+        moved = false;
         startX = e.clientX;
         startY = e.clientY;
         origLeft = rect.left;
         origTop = rect.top;
-
-        ball.style.left = `${rect.left}px`;
-        ball.style.top = `${rect.top}px`;
-        ball.style.right = 'auto';
         ball.style.bottom = 'auto';
-        ball.classList.remove('transition-transform', 'duration-150');
+        ball.style.right = 'auto';
+        ball.style.left = `${origLeft}px`;
+        ball.style.top = `${origTop}px`;
         ball.classList.add('scale-105');
-        try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+        if (ball.setPointerCapture && e.pointerId !== undefined) {
+          try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+        }
       };
 
       const onPointerMove = e => {
         if (!isDragging) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
-          hasMoved = true;
-        }
-        if (hasMoved) {
-          const clamped = clampPosition(origLeft + dx, origTop + dy);
-          ball.style.left = `${clamped.left}px`;
-          ball.style.top = `${clamped.top}px`;
-        }
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        const maxX = Math.max(8, window.innerWidth - ball.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - ball.offsetHeight - 8);
+        const nextLeft = Math.min(maxX, Math.max(8, origLeft + dx));
+        const nextTop = Math.min(maxY, Math.max(8, origTop + dy));
+        ball.style.left = `${nextLeft}px`;
+        ball.style.top = `${nextTop}px`;
       };
 
       const onPointerUp = e => {
         if (!isDragging) return;
         isDragging = false;
         ball.classList.remove('scale-105');
-        ball.classList.add('transition-transform', 'duration-150');
-        try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
-
-        if (!hasMoved) {
-          openCartDrawer();
+        if (ball.releasePointerCapture && e.pointerId !== undefined) {
+          try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
         }
+        if (!moved) openCartDrawer();
       };
 
       ball.addEventListener('pointerdown', onPointerDown);
-      ball.addEventListener('pointermove', onPointerMove);
-      ball.addEventListener('pointerup', onPointerUp);
-      ball.addEventListener('pointercancel', onPointerUp);
-
-      window.addEventListener('resize', () => {
-        if (ball.style.left && ball.style.top) {
-          const clamped = clampPosition(parseFloat(ball.style.left), parseFloat(ball.style.top));
-          ball.style.left = `${clamped.left}px`;
-          ball.style.top = `${clamped.top}px`;
-        }
-      });
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
     }
 
-    // Construye la URL directa con hash (#v=...) para el catálogo actual
-    function buildDirectShareableCatalogUrl() {
+    // Construye la URL completa con el hash #v=... conteniendo TODOS los datos de la empresa logueada, portada y productos
+    function buildShareableCatalogUrl() {
+      const baseUrl = window.location.href.split('#')[0];
       const encoded = encodeCatalogToHash(appState);
-      const baseHref = window.location.href.split('#')[0];
-      return `${baseHref}#v=${encoded}`;
+      return `${baseUrl}#v=${encoded}`;
     }
 
-    // Actualiza la UI visual del apartado de diagnóstico de enlaces y Shorten World
-    function updateDiagnosticsUI(directUrl, activeDisplayUrl, modeLabel) {
-      const len = String(directUrl || '').length;
-      const limit = SHORTEN_WORLD_CONFIG.maxSafeUrlLength;
-      const pct = Math.min(100, Math.round((len / limit) * 100));
-      const isOver = len > limit;
+    function copyTextToClipboardSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        });
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
 
-      diagnosticState.lastGeneratedUrl = activeDisplayUrl || directUrl;
-      diagnosticState.lastUrlLength = len;
-      diagnosticState.lastLinkMode = modeLabel || 'Enlace directo (#v=...)';
+    // Actualiza la vista previa móvil y el diagnóstico en vivo en la página
+    function refreshLinkPreviewOnly() {
+      const fullShareUrl = buildShareableCatalogUrl();
+      const urlLen = fullShareUrl.length;
+      diagnosticState.lastUrlLength = urlLen;
+
+      if (!diagnosticState.lastGeneratedUrl || diagnosticState.lastLinkMode.startsWith('Enlace directo')) {
+        diagnosticState.lastGeneratedUrl = fullShareUrl;
+        diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
+      }
+
+      const previewInput = document.getElementById('diag-live-link-preview');
+      if (previewInput && diagnosticState.lastGeneratedUrl) {
+        previewInput.value = diagnosticState.lastGeneratedUrl;
+      }
+
+      const modeTag = document.getElementById('diag-link-mode-tag');
+      if (modeTag) modeTag.textContent = diagnosticState.lastLinkMode;
+
+      const lenLabel = document.getElementById('diag-url-length-label');
+      const lenBar = document.getElementById('diag-url-length-bar');
+      const lenBadge = document.getElementById('diag-length-badge');
+      const pct = Math.min(100, Math.round((urlLen / SHORTEN_WORLD_CONFIG.maxSafeUrlLength) * 100));
+
+      if (lenLabel) lenLabel.textContent = `${urlLen} / ${SHORTEN_WORLD_CONFIG.maxSafeUrlLength} caracteres`;
+      if (lenBar) {
+        lenBar.style.width = `${pct}%`;
+        lenBar.className = urlLen > SHORTEN_WORLD_CONFIG.maxSafeUrlLength
+          ? 'h-full bg-amber-500 transition-all duration-300'
+          : 'h-full bg-emerald-500 transition-all duration-300';
+      }
+      if (lenBadge) {
+        if (urlLen > SHORTEN_WORLD_CONFIG.maxSafeUrlLength) {
+          lenBadge.textContent = 'Compactado auto';
+          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+        } else {
+          lenBadge.textContent = 'Óptimo para móvil';
+          lenBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
+        }
+      }
 
       const swBadge = document.getElementById('diag-shortenworld-badge');
       const swDetail = document.getElementById('diag-shortenworld-detail');
       const swEndpoint = document.getElementById('diag-shortenworld-endpoint');
+      const hasKey = Boolean(String(SHORTEN_WORLD_CONFIG.apiKey || '').trim());
 
       if (swBadge) {
-        swBadge.textContent = diagnosticState.shortenWorldStatus;
-        swBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold ' + (
-          diagnosticState.shortenWorldStatus.includes('Activo') || diagnosticState.shortenWorldStatus.includes('Listo')
-            ? 'bg-emerald-100 text-emerald-800'
-            : 'bg-amber-100 text-amber-800'
-        );
+        swBadge.textContent = hasKey ? diagnosticState.shortenWorldStatus : 'Sin clave API';
+        swBadge.className = hasKey
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
       }
       if (swDetail) swDetail.textContent = diagnosticState.shortenWorldDetail;
-      if (swEndpoint) {
-        const maskedKey = SHORTEN_WORLD_CONFIG.apiKey
-          ? `${SHORTEN_WORLD_CONFIG.apiKey.slice(0, 6)}...${SHORTEN_WORLD_CONFIG.apiKey.slice(-4)}`
-          : 'sin clave';
-        swEndpoint.textContent = `POST ${SHORTEN_WORLD_CONFIG.apiUrl} • Key: ${maskedKey}`;
-      }
+      if (swEndpoint) swEndpoint.textContent = `Endpoint: ${SHORTEN_WORLD_CONFIG.apiUrl} • Clave: ${hasKey ? 'Configurada ✓' : 'Vacía'}`;
 
-      const lenBadge = document.getElementById('diag-length-badge');
-      const lenDetail = document.getElementById('diag-length-detail');
-      const lenLabel = document.getElementById('diag-url-length-label');
-      const lenBar = document.getElementById('diag-url-length-bar');
-
-      if (lenBadge) {
-        lenBadge.textContent = isOver ? 'Supera 2048 chars' : 'Dentro del límite';
-        lenBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
-          isOver ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
-        }`;
-      }
-      if (lenDetail) {
-        lenDetail.textContent = isOver
-          ? `La URL directa mide ${len} caracteres (> ${limit}). Se usará enlace directo (#v=...) y conviene reducir fotos o productos.`
-          : 'Imágenes comprimidas a máx. 480px y JPEG ~0.62. Si Shorten World no responde o falla, se usa #v=... automáticamente.';
-      }
-      if (lenLabel) lenLabel.textContent = `${len} / ${limit} caracteres`;
-      if (lenBar) {
-        lenBar.style.width = `${pct}%`;
-        lenBar.className = `h-full transition-all duration-300 ${
-          isOver ? 'bg-amber-500' : pct > 75 ? 'bg-sky-500' : 'bg-emerald-500'
-        }`;
-      }
-
-      const previewInput = document.getElementById('diag-live-link-preview');
-      const modeTag = document.getElementById('diag-link-mode-tag');
-      if (previewInput) previewInput.value = diagnosticState.lastGeneratedUrl;
-      if (modeTag) modeTag.textContent = diagnosticState.lastLinkMode;
+      // Actualizar mockup de teléfono en vivo con el payload decodificado real
+      updateMobileMockupPreview();
     }
 
-    // Refresca la vista previa de enlace sin lanzar llamadas de red innecesarias
-    function refreshLinkPreviewOnly() {
-      const directUrl = buildDirectShareableCatalogUrl();
-      updateDiagnosticsUI(directUrl, directUrl, 'Enlace directo (#v=...)');
+    function updateMobileMockupPreview() {
+      const c = appState.company || DEFAULT_DATA.company;
+      const storeName = c.name || 'Mi Tienda';
+      const initial = storeName.trim().charAt(0).toUpperCase() || 'T';
+      const heroSrc = (c.heroImage || '').trim();
+      const prodCount = Array.isArray(appState.products) ? appState.products.length : 0;
+
+      const domainEl = document.getElementById('mobile-preview-domain');
+      if (domainEl) {
+        domainEl.textContent = diagnosticState.lastLinkMode.includes('Acortado')
+          ? diagnosticState.lastGeneratedUrl.replace(/^https?:\/\//, '')
+          : `catalogo/#v=... (${prodCount} arts.)`;
+      }
+
+      const avEl = document.getElementById('mobile-preview-avatar');
+      if (avEl) {
+        if (heroSrc) {
+          avEl.innerHTML = `<img src="${escapeHtml(heroSrc)}" alt="Logo" class="w-full h-full object-cover bg-white" />`;
+        } else {
+          avEl.textContent = initial;
+        }
+      }
+
+      const nameEl = document.getElementById('mobile-preview-store-name');
+      if (nameEl) nameEl.textContent = storeName;
+
+      const countEl = document.getElementById('mobile-preview-count-badge');
+      if (countEl) countEl.textContent = `${prodCount} ${prodCount === 1 ? 'art.' : 'arts.'}`;
+
+      const heroBox = document.getElementById('mobile-preview-hero');
+      const heroImg = document.getElementById('mobile-preview-hero-img');
+      const heroTxt = document.getElementById('mobile-preview-hero-text');
+      const heroTitleEl = document.getElementById('mobile-preview-hero-title');
+      const waEl = document.getElementById('mobile-preview-whatsapp');
+
+      if (heroTitleEl) heroTitleEl.textContent = c.heroTitle || `Catálogo Oficial de ${storeName}`;
+      if (waEl) waEl.textContent = c.whatsapp || 'WhatsApp activo';
+
+      if (heroSrc && heroImg && heroTxt && heroBox) {
+        heroImg.src = heroSrc;
+        heroImg.classList.remove('hidden');
+        heroTxt.classList.add('hidden');
+        heroBox.className = 'bg-slate-100 p-3 flex items-center justify-center min-h-[104px] border-b border-slate-200';
+      } else if (heroImg && heroTxt && heroBox) {
+        heroImg.classList.add('hidden');
+        heroTxt.classList.remove('hidden');
+        heroBox.className = 'bg-slate-900 p-3.5 flex items-center justify-center min-h-[104px]';
+      }
+
+      const listEl = document.getElementById('mobile-preview-products-list');
+      if (listEl) {
+        listEl.innerHTML = '';
+        if (prodCount === 0) {
+          listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic py-2 text-center">Sin productos todavía</p>';
+        } else {
+          appState.products.slice(0, 4).forEach(p => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white border border-slate-200/80 text-[11px]';
+            item.innerHTML = `
+              <span class="font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+              <span class="font-extrabold text-brand shrink-0">${escapeHtml(p.price)}</span>
+            `;
+            listEl.appendChild(item);
+          });
+          if (prodCount > 4) {
+            const more = document.createElement('p');
+            more.className = 'text-[10px] text-center font-bold text-slate-500 pt-0.5';
+            more.textContent = `+ ${prodCount - 4} productos más incluidos en el enlace`;
+            listEl.appendChild(more);
+          }
+        }
+      }
     }
 
-    // Ejecuta una prueba explícita contra Shorten World REST API v1 y actualiza el diagnóstico
-    async function runShortenWorldDiagnostic(showFeedbackToast = true) {
-      const directUrl = buildDirectShareableCatalogUrl();
-      diagnosticState.shortenWorldStatus = 'Consultando...';
-      diagnosticState.shortenWorldDetail = 'Enviando POST a https://api.shortenworld.com/v1/entity/link/create...';
-      updateDiagnosticsUI(directUrl, directUrl, 'Consultando Shorten World...');
+    // Botón "Acortar enlace" (Shorten World REST API v1 + TinyURL/is.gd fallback)
+    async function shortenAndCopyCatalogLink() {
+      const directUrl = buildShareableCatalogUrl();
+      diagnosticState.lastUrlLength = directUrl.length;
+      showToast('Acortando enlace con tus productos y logo...');
 
-      const result = await shortenUrlWithShortenWorld(directUrl);
+      const result = await shortenUrlWithFallbacks(directUrl);
       if (result.ok && result.shortUrl) {
-        diagnosticState.shortenWorldStatus = 'Activo (v1)';
+        diagnosticState.shortenWorldStatus = `Activo (${result.provider})`;
         diagnosticState.shortenWorldDetail = result.reason;
-        updateDiagnosticsUI(directUrl, result.shortUrl, 'Enlace corto Shorten World');
-        if (showFeedbackToast) showToast('Shorten World respondió con enlace corto');
+        diagnosticState.lastGeneratedUrl = result.shortUrl;
+        diagnosticState.lastLinkMode = `Acortado (${result.provider})`;
+        refreshLinkPreviewOnly();
+        await copyTextToClipboardSafe(result.shortUrl);
+        showToast(`¡Enlace acortado (${result.provider}) y copiado listo para WhatsApp!`);
         return result.shortUrl;
       }
 
-      diagnosticState.shortenWorldStatus = 'Fallback #v=...';
+      diagnosticState.shortenWorldStatus = 'Respaldo directo #v=...';
       diagnosticState.shortenWorldDetail = result.reason;
-      updateDiagnosticsUI(directUrl, directUrl, 'Fallback enlace directo (#v=...)');
-      if (showFeedbackToast) showToast('Fallback activo: usando enlace directo (#v=...)');
+      diagnosticState.lastGeneratedUrl = directUrl;
+      diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
+      refreshLinkPreviewOnly();
+      await copyTextToClipboardSafe(directUrl);
+      showToast('Enlace completo copiado listo para abrir en cualquier teléfono');
       return directUrl;
     }
 
-    // Copia la URL del vista previa en vivo al portapapeles
-    function copyLivePreviewLink() {
+    // Botón "Copiar enlace" (copia el enlace directo completo sincronizado)
+    async function copyDirectCatalogLink() {
+      const directUrl = buildShareableCatalogUrl();
+      diagnosticState.lastGeneratedUrl = directUrl;
+      diagnosticState.lastUrlLength = directUrl.length;
+      diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
+      refreshLinkPreviewOnly();
+      await copyTextToClipboardSafe(directUrl);
+      showToast('¡Enlace de tu catálogo copiado! Ábrelo en tu teléfono para probar');
+    }
+
+    async function copyLivePreviewLink() {
       const previewInput = document.getElementById('diag-live-link-preview');
-      const val = (previewInput && previewInput.value) || buildDirectShareableCatalogUrl();
-      copyTextToClipboard(val);
-      showToast('¡Enlace copiado al portapapeles!');
+      const link = (previewInput && previewInput.value.trim()) || buildShareableCatalogUrl();
+      await copyTextToClipboardSafe(link);
+      showToast('Enlace copiado al portapapeles');
     }
 
-    // Genera el enlace compartible intentando Shorten World con fallback limpio a #v=... y lo copia
-    async function copyShareableCatalogLink() {
-      if (isViewingSharedLink) return;
-      if (!currentUser) {
-        requireAuth(() => copyShareableCatalogLink());
-        return;
-      }
-      const directUrl = buildDirectShareableCatalogUrl();
-      const result = await shortenUrlWithShortenWorld(directUrl);
+    async function runShortenWorldDiagnostic(triggerTestRequest = false) {
+      const fullUrl = buildShareableCatalogUrl();
+      diagnosticState.lastUrlLength = fullUrl.length;
 
-      let finalUrl = directUrl;
-      if (result.ok && result.shortUrl) {
-        finalUrl = result.shortUrl;
-        diagnosticState.shortenWorldStatus = 'Activo (v1)';
-        diagnosticState.shortenWorldDetail = result.reason;
-        updateDiagnosticsUI(directUrl, finalUrl, 'Enlace corto Shorten World');
-        copyTextToClipboard(finalUrl);
-        showToast('¡Enlace corto de Shorten World copiado al portapapeles!');
-      } else {
-        diagnosticState.shortenWorldStatus = 'Fallback #v=...';
-        diagnosticState.shortenWorldDetail = result.reason;
-        updateDiagnosticsUI(directUrl, finalUrl, 'Fallback enlace directo (#v=...)');
-        copyTextToClipboard(finalUrl);
-        showToast('¡Enlace directo del catálogo copiado al portapapeles!');
+      if (triggerTestRequest) {
+        showToast('Probando acortador con tu catálogo actual...');
+        const res = await shortenUrlWithFallbacks(fullUrl);
+        if (res.ok && res.shortUrl) {
+          diagnosticState.shortenWorldStatus = `Conectado (${res.provider})`;
+          diagnosticState.shortenWorldDetail = res.reason;
+          diagnosticState.lastGeneratedUrl = res.shortUrl;
+          diagnosticState.lastLinkMode = `Acortado (${res.provider})`;
+          showToast(`Acortador OK (${res.provider}): ${res.shortUrl}`);
+        } else {
+          diagnosticState.shortenWorldStatus = 'Respaldo directo activo';
+          diagnosticState.shortenWorldDetail = res.reason;
+          diagnosticState.lastGeneratedUrl = fullUrl;
+          diagnosticState.lastLinkMode = 'Enlace directo (#v=...)';
+          showToast('Enlace directo #v=... verificado y listo para móvil');
+        }
       }
+
+      refreshLinkPreviewOnly();
     }
 
-    // Copia un mensaje promocional con el enlace directo del catálogo para WhatsApp (Plan Pro+)
     function copyWhatsAppPromoMessage() {
-      if (isViewingSharedLink) return;
-      if (!currentUser) {
-        requireAuth(() => copyWhatsAppPromoMessage());
-        return;
-      }
       if (!checkPlanPermission('whatsappPromo')) return;
-      const url = buildDirectShareableCatalogUrl();
-      const storeName = appState.company?.name || 'nuestro catálogo';
-      const promoText = `¡Hola! Visita el catálogo digital de *${storeName}*, mira nuestros productos y haz tu pedido directo por WhatsApp aquí:\n${url}`;
-      copyTextToClipboard(promoText);
-      showToast('Mensaje promocional de WhatsApp copiado');
+      const shareUrl = diagnosticState.lastGeneratedUrl || buildShareableCatalogUrl();
+      const c = appState.company || DEFAULT_DATA.company;
+      const text = `¡Hola! Te comparto el catálogo digital de *${c.name}*:\n\n${c.heroSubtitle || 'Mira nuestros productos y haz tu pedido directo por WhatsApp.'}\n\nEntra aquí:\n${shareUrl}`;
+      copyTextToClipboardSafe(text).then(() => {
+        showToast('Mensaje promocional + enlace copiado para pegar en WhatsApp');
+      });
     }
 
-    // Exporta el catálogo completo en archivo JSON (Plan Empresas)
     function exportCatalogJSON() {
-      if (isViewingSharedLink) return;
-      if (!currentUser) {
-        requireAuth(() => exportCatalogJSON());
-        return;
-      }
       if (!checkPlanPermission('backupJSON')) return;
-      try {
-        const jsonStr = JSON.stringify(appState, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const slug = (appState.company?.name || 'catalogo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        a.href = url;
-        a.download = `${slug}-respaldo.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Respaldo JSON descargado');
-      } catch (e) {
-        showToast('No se pudo exportar el JSON');
-      }
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeStore = (appState.company?.name || 'catalogo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${safeStore}-respaldo.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Archivo de respaldo JSON descargado');
     }
 
-    // Importa un respaldo JSON y restaura el catálogo (Plan Empresas)
-    function importCatalogJSON(event) {
-      if (isViewingSharedLink) return;
-      if (!currentUser) {
-        requireAuth(() => {});
-        return;
-      }
+    function importCatalogJSON(ev) {
       if (!checkPlanPermission('backupJSON')) {
-        event.target.value = '';
+        ev.target.value = '';
         return;
       }
-      const file = event.target.files && event.target.files[0];
+      const file = ev.target.files && ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = e => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
-            showToast('El archivo JSON no tiene una estructura válida de catálogo');
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.categories)) {
+            showToast('El archivo JSON no tiene un formato de catálogo válido');
             return;
           }
           appState = normalizeLoadedState(parsed);
+          activeCategoryId = 'all';
           saveState();
           renderAll();
-          showToast('Catálogo restaurado desde archivo JSON');
+          closeDrawer();
+          showToast('Catálogo cargado correctamente desde el archivo');
         } catch (err) {
-          showToast('Error al leer el archivo JSON');
+          showToast('No se pudo leer el archivo JSON');
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
+      ev.target.value = '';
     }
 
-    // Copia texto al portapapeles de forma compatible con iFrame y navegadores modernos
-    function copyTextToClipboard(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (e) {}
-    }
-
-    // Vacía productos y deja una sola sección limpia
-    function confirmEmptyCatalog() {
-      if (!currentUser || isViewingSharedLink) return;
-      closeDrawer();
-      openConfirmModal(
-        '¿Vaciar catálogo por completo?',
-        'Se eliminarán todos los productos actuales y quedará 1 sección vacía para empezar desde cero.',
-        () => {
-          const brandCol = appState.brandColor || '#e11d48';
-          appState.categories = [{ id: 'cat-general', name: 'General', color: brandCol, textColor: '#ffffff' }];
-          appState.products = [];
-          cartItems = [];
-          activeCategoryId = 'all';
-          saveCart();
-          saveState();
-          renderAll();
-          showToast('Catálogo vaciado y listo para agregar tus productos');
-        }
-      );
-    }
-
-    // Restaura los datos iniciales de ejemplo
-    function confirmResetCatalog() {
-      if (!currentUser || isViewingSharedLink) return;
-      closeDrawer();
-      openConfirmModal(
-        '¿Restaurar catálogo de ejemplo?',
-        'Se recuperarán los productos y secciones iniciales de demostración.',
-        () => {
-          appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          appState.products = appState.products.map(p => ({
-            ...p,
-            price: formatPriceForCurrency(p.priceCOP, appState.currencyCode, appState.settings)
-          }));
-          activeCategoryId = 'all';
-          saveState();
-          renderAll();
-          showToast('Catálogo de ejemplo restaurado');
-        }
-      );
-    }
-
-    // Carga la plantilla de ejemplo
     function loadSampleTemplate() {
       if (!currentUser || isViewingSharedLink) return;
-      appState.categories = JSON.parse(JSON.stringify(DEFAULT_DATA.categories));
-      appState.products = JSON.parse(JSON.stringify(DEFAULT_DATA.products)).map(p => ({
-        ...p,
-        price: formatPriceForCurrency(p.priceCOP, appState.currencyCode, appState.settings)
-      }));
+      const currentCompany = { ...appState.company };
+      appState = {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+        company: {
+          ...DEFAULT_DATA.company,
+          ...currentCompany
+        }
+      };
       activeCategoryId = 'all';
       saveState();
       renderAll();
       showToast('Plantilla de ejemplo cargada');
     }
 
-    // Abre el modal de confirmación personalizado
+    function confirmEmptyCatalog() {
+      if (!currentUser || isViewingSharedLink) return;
+      openConfirmModal(
+        '¿Vaciar productos y secciones?',
+        'Se eliminarán los productos de ejemplo para que agregues los tuyos desde cero.',
+        () => {
+          appState.categories = [{ id: 'cat-general', name: 'Destacados', color: appState.brandColor || '#e11d48', textColor: '#ffffff' }];
+          appState.products = [];
+          activeCategoryId = 'all';
+          saveState();
+          closeDrawer();
+          renderAll();
+          showToast('Catálogo vaciado, listo para tus productos');
+        }
+      );
+    }
+
+    function confirmResetCatalog() {
+      if (!currentUser || isViewingSharedLink) return;
+      openConfirmModal(
+        '¿Restaurar catálogo de ejemplo?',
+        'Se volverán a cargar los datos y productos de demostración.',
+        () => {
+          appState = normalizeLoadedState(DEFAULT_DATA);
+          activeCategoryId = 'all';
+          saveState();
+          closeDrawer();
+          renderAll();
+          showToast('Catálogo de ejemplo restaurado');
+        }
+      );
+    }
+
+    let confirmCallback = null;
     function openConfirmModal(title, text, onAccept) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-text').textContent = text;
-      const btn = document.getElementById('confirm-accept-btn');
-      btn.onclick = () => {
-        closeConfirmModal();
-        onAccept();
-      };
+      confirmCallback = onAccept;
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
 
-    // Cierra el modal de confirmación
     function closeConfirmModal() {
       document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
     }
 
-    // Muestra una notificación temporal en pantalla
+    document.getElementById('confirm-accept-btn').onclick = () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    };
+
     let toastTimer = null;
     function showToast(msg) {
-      const toast = document.getElementById('toast-notification');
-      const span = document.getElementById('toast-message');
-      if (!toast || !span) return;
-      span.textContent = msg;
-      toast.classList.remove('hidden');
+      const el = document.getElementById('toast-notification');
+      const txt = document.getElementById('toast-message');
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      refreshIcons();
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
-    // Escapa caracteres HTML para evitar inyección en plantillas
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/"/g, '&quot;');
     }
 
-    // Renderiza todos los componentes visibles de la aplicación
     function renderAll() {
       isViewingSharedLink = hasSharedHashInUrl();
       if (isViewingSharedLink) {
         currentUser = null;
         isEditMode = false;
       }
+      updateAuthUI();
       applyBrandTheme();
       renderCompanyAndHero();
-      updateAuthUI();
-      updateEditModeUI();
-      renderDrawerNav();
       syncCurrencySelectorUI();
       renderCategories();
       renderProducts();
       renderCart();
-      updateCartBadge();
+      updateEditModeUI();
       refreshLinkPreviewOnly();
       refreshIcons();
     }
 
-    // Reacciona si cambia el hash de la URL en el navegador
     window.addEventListener('hashchange', () => {
-      appState = loadState();
+      isViewingSharedLink = hasSharedHashInUrl();
+      if (isViewingSharedLink) {
+        const fromSharedHash = decodeCatalogFromHash();
+        if (fromSharedHash) {
+          appState = fromSharedHash;
+          activeCategoryId = 'all';
+        }
+      } else {
+        appState = loadState();
+        currentUser = loadSession();
+        isEditMode = Boolean(currentUser);
+      }
       renderAll();
     });
 
-    // Inicialización al cargar la página
+    window.addEventListener('paste', handleGlobalPasteImage);
+
     document.addEventListener('DOMContentLoaded', () => {
       initShortenWorldKey();
-      document.addEventListener('paste', handleGlobalPasteImage);
-      initDraggableCartBall();
       renderAll();
-
-      if (!isViewingSharedLink && !currentUser) {
+      initDraggableFloatingCart();
+      if (isViewingSharedLink) {
+        closeAuthModal();
+      } else if (!currentUser) {
         openAuthModal('register', true, 'acceso');
       }
     });
